@@ -39,7 +39,8 @@ nav a{display:flex;align-items:center;gap:8px;padding:9px 20px;border-radius:12p
 nav a[aria-current=page]{background:var(--acc);color:var(--on)}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tools{display:flex;gap:8px;margin-bottom:10px}#q{flex:1;min-width:0}#sort{min-width:0}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips{display:flex;gap:8px;align-items:center}.chips .scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:1;min-width:0}
+#selBtn{flex:none;border-radius:99px;min-height:38px;padding:6px 18px;font-size:14px}
 .chips button{flex:none;border-radius:99px;min-height:38px;padding:6px 16px;font-size:14px}
 button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #syncState,#msg{font-size:13px;margin-top:8px}#msg{min-height:1.4em;margin-bottom:8px}
@@ -86,6 +87,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 .item{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--fg);font-size:14px;margin:0}
 .item img{width:42px;height:63px;object-fit:cover;border-radius:6px;flex:none}.item .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.item .body>span{overflow-wrap:anywhere}
 .item .acts{display:flex;flex-wrap:wrap;gap:6px}.item .acts button{min-height:36px;padding:4px 12px;font-size:13px}
+.item .acts button.cur{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
 .end{justify-content:flex-end;margin-top:16px}
 @media (max-width:640px){
   body{background-image:radial-gradient(150% 240px at 50% -50px,var(--glow),transparent)}
@@ -131,8 +133,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 <nav aria-label="Bölümler">
   <a href="#filmler" data-page="movie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Filmler</a>
   <a href="#diziler" data-page="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>Diziler</a>
-  <a href="#kesfet" data-page="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Keşfet</a>
   <a href="#kitaplar" data-page="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/></svg>Kitaplar</a>
+  <a href="#kesfet" data-page="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Keşfet</a>
 </nav>
 <div class="tools">
   <input id="q" type="search" placeholder="Ara…" aria-label="Ad, yazar veya notlarda ara">
@@ -142,12 +144,14 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
   </select>
 </div>
 <div class="chips">
-  <button id="selBtn" aria-pressed="false">Seç</button>
+  <div class="scroll">
   <button data-f="all" aria-pressed="true">Tümü</button>
   <button data-f="watched" aria-pressed="false">İzlediklerim</button>
   <button data-f="watching" aria-pressed="false">İzliyorum</button>
   <button data-f="dropped" aria-pressed="false">Yarım bıraktıklarım</button>
   <button data-f="want" aria-pressed="false">İzleyeceklerim</button>
+  </div>
+  <button id="selBtn" aria-pressed="false">Seç</button>
 </div>
 <div id="bar" class="row" hidden>
   <b id="selCount"></b>
@@ -155,6 +159,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
   <button id="selNone">Seçimi temizle</button>
   <select id="selStatus" aria-label="Seçilenlerin durumunu değiştir"></select>
   <button id="selTop">En başa al</button>
+  <button id="selBottom">En sona at</button>
   <button id="selMove"></button>
   <button id="selDel">Seçilenleri sil</button>
 </div>
@@ -337,7 +342,7 @@ function render(){
   document.querySelector('#sort [value=added]').textContent=page==='book'?'Okuma / ekleme tarihi':'Ekleme tarihi';
   $('bar').hidden=!selecting;document.body.dataset.page=page;document.body.classList.toggle('selecting',selecting);$('selBtn').setAttribute('aria-pressed',selecting);$('selBtn').textContent=selecting?'Seçimi bitir':'Seç';
   $('selCount').textContent=`${selected.size} seçili`;$('selMove').textContent=page==='tv'?'Filmlere taşı':'Dizilere taşı';
-  $('selTop').disabled=$('selMove').disabled=$('selDel').disabled=!selected.size;$('selDel').textContent='Seçilenleri sil';
+  $('selTop').disabled=$('selBottom').disabled=$('selMove').disabled=$('selDel').disabled=!selected.size;$('selDel').textContent='Seçilenleri sil';
   $('grid').replaceChildren(...list.map(f=>{
     const p=el('div',{className:'poster'});
     if(f.poster){const img=el('img',{referrerPolicy:'no-referrer',src:f.poster,alt:'',loading:'lazy',draggable:false});img.onerror=()=>img.replaceWith(el('span',{textContent:f.title}));p.append(img)}
@@ -431,6 +436,20 @@ async function bookSearch(q){
     return (r.docs||[]).map(d=>({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),pages:d.number_of_pages_median,year:d.first_publish_year,poster:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',type:'book'}));
   }
 }
+/* Arama sonucundaki durum düğmeleri: listedeyse mevcut durum renkli, başka düğme durumu değiştirir */
+function statusButtons(type,d,prep){
+  const acts=el('div',{className:'acts'}),btns={};
+  const cur=()=>{const c=clean(d);return c&&films.find(f=>same(f,c))};
+  const paint=()=>{const f=cur();for(const st in btns){btns[st].classList.toggle('cur',!!f&&f.status===st);btns[st].setAttribute('aria-pressed',!!f&&f.status===st)}};
+  for(const [st,lab] of Object.entries(STATUS[type]))acts.append(btns[st]=el('button',{textContent:lab,onclick:async()=>{
+    if(!cur()&&prep)await prep(d);
+    const f=cur();
+    if(f){if(f.status!==st){f.status=st;persist();render()}}
+    else{films.unshift(clean({...d,status:st}));persist();render()}
+    paint();
+  }}));
+  paint();return acts;
+}
 async function search(){
   const t=$('term').value.trim();if(!t)return;
   $('results').textContent='Aranıyor…';
@@ -440,11 +459,7 @@ async function search(){
       $('results').replaceChildren(...r.map(b=>{
         const d=clean({...b,year:String(b.year||'')}),row=el('div',{className:'item'});
         if(d.poster)row.append(el('img',{src:d.poster,alt:'',referrerPolicy:'no-referrer'}));
-        const acts=el('div',{className:'acts'});row.append(el('div',{className:'body'},el('span',{textContent:`${d.title}${d.author?' — '+d.author:''}${d.year?' ('+d.year+')':''}`}),acts));
-        for(const [st,lab] of Object.entries(STATUS.book))acts.append(el('button',{textContent:lab,onclick:()=>{
-          if(films.some(f=>same(f,d))){row.replaceChildren(el('span',{textContent:`${d.title} zaten listede.`}));return}
-          films.unshift({...d,status:st});persist();render();row.replaceChildren(el('span',{textContent:`${d.title} eklendi.`}));
-        }}));
+        row.append(el('div',{className:'body'},el('span',{textContent:`${d.title}${d.author?' — '+d.author:''}${d.year?' ('+d.year+')':''}`}),statusButtons('book',d)));
         return row;
       }));
       if(!r.length)$('results').textContent='Sonuç yok. Elle ekleyebilirsin.';
@@ -456,12 +471,8 @@ async function search(){
     $('results').replaceChildren(...r.map(m=>{
       const d={...fromTmdb(m),type},row=el('div',{className:'item'});
       if(d.poster)row.append(el('img',{src:d.poster,alt:''}));
-      const acts=el('div',{className:'acts'});row.append(el('div',{className:'body'},el('span',{textContent:`${d.title} ${d.year?'('+d.year+')':''}`}),acts));
-      for(const [st,lab] of Object.entries(STATUS[type]))acts.append(el('button',{textContent:lab,onclick:async()=>{
-        try{d.imdb=(await tmdb(`/${type}/${m.id}/external_ids`)).imdb_id||''}catch{}
-        if(films.some(f=>same(f,clean(d)))){row.replaceChildren(el('span',{textContent:`${d.title} zaten listede.`}));return}
-        films.unshift(clean({...d,status:st}));persist();render();row.replaceChildren(el('span',{textContent:`${d.title} eklendi.`}));
-      }}));
+      row.append(el('div',{className:'body'},el('span',{textContent:`${d.title} ${d.year?'('+d.year+')':''}`}),
+        statusButtons(type,d,async d=>{try{d.imdb=(await tmdb(`/${type}/${m.id}/external_ids`)).imdb_id||''}catch{}})));
       return row;
     }));
     if(!r.length)$('results').textContent='Sonuç yok. Elle ekleyebilirsin.';
@@ -567,6 +578,8 @@ $('selTop').onclick=()=>{const n=selected.size;films=[...films.filter(f=>selecte
 $('selStatus').onchange=()=>{const v=$('selStatus').value;if(!v)return;const n=selected.size;
   films.forEach(f=>{if(selected.has(f.id))f.status=v});
   if(persist())say(`${n} kaydın durumu "${STATUS[page][v]}" yapıldı.`);$('selStatus').value='';selecting=false;reset()};
+$('selBottom').onclick=()=>{const n=selected.size;films=[...films.filter(f=>!selected.has(f.id)),...films.filter(f=>selected.has(f.id))];
+  $('sort').value='custom';if(persist())say(`${n} kayıt en sona atıldı.`);selecting=false;reset()};
 $('selMove').onclick=()=>{const n=selected.size,to=page==='tv'?'movie':'tv';films.forEach(f=>{if(selected.has(f.id)){f.type=to;f.tmdb=0;if(!STATUS[to][f.status])f.status='want';delete f.season;delete f.episode}});
   if(persist())say(`${n} kayıt taşındı.`);selecting=false;reset()};
 $('selDel').onclick=()=>{
