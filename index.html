@@ -480,7 +480,7 @@ function statusButtons(type,d,prep){
   const acts=el('div',{className:'acts'}),btns={};
   const cur=()=>{const c=clean(d);return c&&films.find(f=>same(f,c))};
   const paint=()=>{const f=cur();for(const st in btns){btns[st].classList.toggle('cur',!!f&&f.status===st);btns[st].setAttribute('aria-pressed',!!f&&f.status===st)}};
-  for(const [st,lab] of Object.entries(STATUS[type]))acts.append(btns[st]=el('button',{textContent:lab,onclick:async()=>{
+  for(const [st,lab] of Object.entries(STATUS[type]).sort((x,y)=>(y[0]==='watched')-(x[0]==='watched')))acts.append(btns[st]=el('button',{textContent:lab,onclick:async()=>{
     if(!cur()&&prep)await prep(d);
     const f=cur();
     if(f){if(f.status!==st){f.status=st;persist();render()}}
