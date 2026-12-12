@@ -359,10 +359,10 @@ $('del').onclick=()=>{
   const i=films.indexOf(editing);if(i>=0)films.splice(i,1);persist();$('edit').close();render();
 };
 
-let sharedKey='';
+let sharedKey='',sharedErr='';
 const apiKey=()=>read(KEY,'')||sharedKey;
 async function tmdb(path,params={}){
-  const k=apiKey();if(!k)throw Error('Arama ve afişler için menüden Google ile giriş yap.');
+  const k=apiKey();if(!k)throw Error(!user?'Arama ve afişler için menüden Google ile giriş yap.':sharedErr?'Ortak anahtar okunamadı ('+sharedErr+'). Firestore kurallarını ve config/app belgesini kontrol et.':'Ortak anahtar bulunamadı. Firestore\'da config/app belgesine tmdbKey alanını ekle ya da menüden "Afiş ayarı"na kendi anahtarını gir.');
   const u=new URL('https://api.themoviedb.org/3'+path),headers={};
   Object.entries({language:'tr-TR',...params}).forEach(([a,b])=>b&&u.searchParams.set(a,b));
   if(k.startsWith('eyJ'))headers.Authorization='Bearer '+k;else u.searchParams.set('api_key',k);
@@ -578,7 +578,7 @@ function pushKey(){
   if(db&&user)db.doc(`users/${user.uid}/meta/settings`).set({tmdbKey:read(KEY,'')}).catch(e=>status('Anahtar eşitlenemedi: '+e.code));
 }
 function start(u){
-  stops.forEach(s=>s());stops=[];ready=false;inflight.clear();user=u;sharedKey='';
+  stops.forEach(s=>s());stops=[];ready=false;inflight.clear();user=u;sharedKey='';sharedErr='';
   $('delAccBtn').hidden=!u;
   if(u&&sync.uid&&sync.uid!==u.uid){
     if(films.length&&!confirm('Bu cihazdaki liste başka bir hesaba ait. Devam edersen cihazdan silinir ve bu hesabın listesi yüklenir. Eşitlenmemiş değişiklikler kaybolur. Devam edilsin mi?')){firebase.auth().signOut();return}
@@ -591,7 +591,7 @@ function start(u){
   status('Buluta bağlanılıyor…');
   const fail=e=>status(e.code==='permission-denied'?'Bu hesabın erişim izni yok.':'Eşitleme hatası: '+e.code);
   const since=new firebase.firestore.Timestamp(...sync.since);
-  db.doc('config/app').get().then(d=>{sharedKey=d.exists?d.data().tmdbKey||'':''}).catch(()=>{});
+  db.doc('config/app').get().then(d=>{sharedErr='';sharedKey=d.exists?d.data().tmdbKey||'':''}).catch(e=>{sharedErr=e.code||'hata'});
   stops.push(db.collection(`users/${u.uid}/films`).where('updatedAt','>',since).orderBy('updatedAt')
     .onSnapshot({includeMetadataChanges:true},receive,fail));
   stops.push(db.doc(`users/${u.uid}/meta/settings`).onSnapshot({includeMetadataChanges:true},snap=>{
