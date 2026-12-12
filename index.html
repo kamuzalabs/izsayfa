@@ -422,10 +422,24 @@ const fromTmdb=m=>({title:m.title||m.name,year:(m.release_date||m.first_air_date
 const httpsCover=u=>u?u.replace(/^http:/,'https:').replace('&edge=curl',''):'';
 const cleanHtml=h=>h?new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim():'';
 const gbBase='https://www.googleapis.com/books/v1/volumes';
+/* Google Books anonim kotası düşük: istekleri sıraya alıp aralıklı gönder, 429'da bekleyip tekrar dene */
+let gbQ=Promise.resolve();
+function gbFetch(url){
+  const run=async()=>{
+    for(let i=0;;i++){
+      const r=await fetch(url);
+      if(r.status!==429&&r.status!==503||i>=3)return r;
+      await new Promise(ok=>setTimeout(ok,1500*(i+1)));
+    }
+  };
+  const p=gbQ.then(run);
+  gbQ=p.then(()=>new Promise(ok=>setTimeout(ok,350)),()=>new Promise(ok=>setTimeout(ok,350)));
+  return p;
+}
 function gbVol(x){const v=x.volumeInfo||{};return {id:x.id,title:v.title||'',author:(v.authors||[]).join(', '),pages:v.pageCount||0,year:(v.publishedDate||'').slice(0,4),
   poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),desc:cleanHtml(v.description).slice(0,500),cat:(v.categories||[])[0]||''}}
 async function bookSearch(q){
-  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+  const get=async u=>{const r=await(u.startsWith(gbBase)?gbFetch(u):fetch(u));if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
   try{
     const g=gbBase+'?printType=books&maxResults=15&q='+encodeURIComponent(q);
     let items=(await get(g+'&langRestrict=tr')).items||[];
@@ -650,7 +664,7 @@ const BOOK_SUBJECTS=[['Roman','subject:fiction'],['Polisiye','subject:detective'
 async function gbList(q,start=0){
   const url=`${gbBase}?printType=books&langRestrict=tr&maxResults=20&startIndex=${start}&q=${encodeURIComponent(q)}`;
   const j=await cached('tc:gb:'+url,12,async()=>{
-    const r=await fetch(url);
+    const r=await gbFetch(url);
     if(!r.ok)throw Error(r.status===429?'Google Books şu an yoğun. Biraz sonra tekrar dene.':'Kitap listesi alınamadı ('+r.status+').');
     return {items:((await r.json()).items||[]).map(gbVol)};
   });
