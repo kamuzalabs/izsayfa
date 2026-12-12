@@ -438,18 +438,42 @@ function gbFetch(url){
   return p;
 }
 function gbVol(x){const v=x.volumeInfo||{};return {id:x.id,title:v.title||'',author:(v.authors||[]).join(', '),pages:v.pageCount||0,year:(v.publishedDate||'').slice(0,4),
-  poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),desc:cleanHtml(v.description).slice(0,500),cat:(v.categories||[])[0]||'',lang:v.language||''}}
+  poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),desc:cleanHtml(v.description).slice(0,500),cat:(v.categories||[])[0]||'',lang:v.language||'',isbn:((v.industryIdentifiers||[]).find(i=>i.type==='ISBN_13')||(v.industryIdentifiers||[]).find(i=>i.type==='ISBN_10')||{}).identifier||''}}
+/* Kapaklar: önce Open Library (ISBN ile), olmazsa başlık+yazar eşleşmesi, en son Google Books */
+const olIsbnCover=isbn=>new Promise(ok=>{
+  if(!isbn)return ok('');
+  const u=`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`,im=new Image();
+  const t=setTimeout(()=>ok(''),6000);
+  im.onload=()=>{clearTimeout(t);ok(im.naturalWidth>5?u:'')};im.onerror=()=>{clearTimeout(t);ok('')};im.src=u;
+});
+async function preferOlCovers(items){
+  await Promise.all(items.map(async v=>{const c=await olIsbnCover(v.isbn);if(c)v.poster=c}));
+  return items;
+}
 async function bookSearch(q){
   const get=async u=>{const r=await(u.startsWith(gbBase)?gbFetch(u):fetch(u));if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+  const olP=get('https://openlibrary.org/search.json?limit=15&fields=title,author_name,number_of_pages_median,first_publish_year,cover_i,isbn&q='+encodeURIComponent(q)).then(r=>r.docs||[],()=>[]);
+  let gb=[];
   try{
     const g=gbBase+'?printType=books&maxResults=15&q='+encodeURIComponent(q);
     let items=(await get(g+'&langRestrict=tr')).items||[];
     if(items.length<4)items=[...items,...((await get(g)).items||[]).filter(x=>!items.some(y=>y.id===x.id))];
-    return items.map(gbVol).filter(v=>v.title).map(v=>({...v,type:'book'}));
-  }catch{
-    const r=await get('https://openlibrary.org/search.json?limit=15&fields=title,author_name,number_of_pages_median,first_publish_year,cover_i&q='+encodeURIComponent(q));
-    return (r.docs||[]).map(d=>({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),pages:d.number_of_pages_median,year:d.first_publish_year,poster:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',type:'book'}));
+    gb=items.map(gbVol).filter(v=>v.title).map(v=>({...v,type:'book'}));
+  }catch{}
+  const ol=await olP;
+  const key=(t,a)=>norm(t)+'|'+firstAuthor(a);
+  const olBy=new Map();
+  for(const d of ol){const k=key(d.title||'',(d.author_name||[])[0]||'');if(!olBy.has(k)||d.cover_i&&!olBy.get(k).cover_i)olBy.set(k,d)}
+  const used=new Set();
+  await preferOlCovers(gb);
+  for(const v of gb){
+    const d=olBy.get(key(v.title,v.author));
+    if(d){used.add(d);if(!v.poster.includes('openlibrary')&&d.cover_i)v.poster=`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`;if(!v.pages&&d.number_of_pages_median)v.pages=d.number_of_pages_median}
   }
+  const extra=ol.filter(d=>!used.has(d)&&d.title&&!gb.some(v=>key(v.title,v.author)===key(d.title,(d.author_name||[])[0]||''))).map(d=>({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),pages:d.number_of_pages_median,year:d.first_publish_year,poster:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',type:'book'}));
+  const all=[...gb,...extra];
+  /* kapaklı sonuçlar öne */
+  return [...all.filter(v=>v.poster),...all.filter(v=>!v.poster)].slice(0,18);
 }
 /* Arama sonucundaki durum düğmeleri: listedeyse mevcut durum renkli, başka düğme durumu değiştirir */
 function statusButtons(type,d,prep){
@@ -667,7 +691,7 @@ async function gbList(q,start=0){
   const j=await cached('tc:gb2:'+url,12,async()=>{
     const r=await gbFetch(url);
     if(!r.ok)throw Error(r.status===429?'Google Books şu an yoğun. Biraz sonra tekrar dene.':'Kitap listesi alınamadı ('+r.status+').');
-    return {items:((await r.json()).items||[]).map(gbVol)};
+    return {items:await preferOlCovers(((await r.json()).items||[]).map(gbVol))};
   });
   const seen=new Set();
   return {raw:j.items.length,items:j.items.filter(v=>{
