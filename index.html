@@ -438,7 +438,7 @@ function gbFetch(url){
   return p;
 }
 function gbVol(x){const v=x.volumeInfo||{};return {id:x.id,title:v.title||'',author:(v.authors||[]).join(', '),pages:v.pageCount||0,year:(v.publishedDate||'').slice(0,4),
-  poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),desc:cleanHtml(v.description).slice(0,500),cat:(v.categories||[])[0]||''}}
+  poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail),desc:cleanHtml(v.description).slice(0,500),cat:(v.categories||[])[0]||'',lang:v.language||''}}
 async function bookSearch(q){
   const get=async u=>{const r=await(u.startsWith(gbBase)?gbFetch(u):fetch(u));if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
   try{
@@ -661,17 +661,17 @@ async function recommend(t){
   for(let i=0;i<20&&items.length<24;i++)for(const l of lists){const m=l[i];if(m&&!seen.has(m.id)&&!isListed(t,m)){seen.add(m.id);items.push(m)}}
   return {items,note:'Çünkü beğendiklerin: '+pick.map(x=>x.title).join(', ')};
 }
-const BOOK_SUBJECTS=[['Roman','subject:fiction'],['Polisiye','subject:detective'],['Bilim kurgu','subject:"science fiction"'],['Fantastik','subject:fantasy'],['Tarih','subject:history'],['Biyografi','subject:biography'],['Psikoloji','subject:psychology'],['Felsefe','subject:philosophy'],['Kişisel gelişim','subject:"self-help"'],['Şiir','subject:poetry'],['Deneme','subject:essays'],['Çocuk','subject:juvenile fiction']];
+const BOOK_SUBJECTS=[['Roman','roman'],['Polisiye','polisiye roman'],['Bilim kurgu','bilim kurgu'],['Fantastik','fantastik roman'],['Tarih','tarih'],['Biyografi','biyografi'],['Psikoloji','psikoloji'],['Felsefe','felsefe'],['Kişisel gelişim','kişisel gelişim'],['Şiir','şiir'],['Deneme','deneme'],['Çocuk','çocuk kitabı']];
 async function gbList(q,start=0){
   const url=`${gbBase}?printType=books&langRestrict=tr&maxResults=20&startIndex=${start}&q=${encodeURIComponent(q)}`;
-  const j=await cached('tc:gb:'+url,12,async()=>{
+  const j=await cached('tc:gb2:'+url,12,async()=>{
     const r=await gbFetch(url);
     if(!r.ok)throw Error(r.status===429?'Google Books şu an yoğun. Biraz sonra tekrar dene.':'Kitap listesi alınamadı ('+r.status+').');
     return {items:((await r.json()).items||[]).map(gbVol)};
   });
   const seen=new Set();
   return {raw:j.items.length,items:j.items.filter(v=>{
-    if(!v.title||!v.poster)return false;const k=norm(v.title)+'|'+firstAuthor(v.author);
+    if(!v.title||!v.poster||v.lang!=='tr')return false;const k=norm(v.title)+'|'+firstAuthor(v.author);
     if(seen.has(k))return false;seen.add(k);return true;
   })};
 }
@@ -712,7 +712,7 @@ async function loadDiscover(){
   const res=r=>({items:r.results||[]});
   const sections=t==='book'?[
     row('Sevdiğin yazarlardan',authorRow,'Yenile'),
-    row('Popüler romanlar',async()=>({items:(await gbList('subject:fiction')).items})),
+    row('Popüler romanlar',async()=>({items:(await gbList('roman')).items})),
   ]:[
     row('Beğendiklerine benzer',()=>recommend(t),'Yenile'),
     row('Bu hafta popüler',async()=>res(await tcached(`/trending/${t}/week`))),
