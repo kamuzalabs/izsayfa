@@ -57,7 +57,7 @@ button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(
 .film.sel .poster{outline:4px solid var(--acc);outline-offset:-1px}
 .sortable-ghost{opacity:.35}
 #credits{margin-top:40px;text-align:center;color:var(--mut);font-size:12px}#credits img{height:auto;max-width:130px}
-body[data-page=book] #credits{display:none}
+#credits .kb{display:none}body[data-page=book] #credits>:not(.kb){display:none}body[data-page=book] #credits .kb{display:block}
 #discover{display:none}body[data-page=discover] #discover{display:block}
 body[data-page=discover] :is(.tools,.chips,#grid,#bar){display:none!important}
 .seg{display:flex;gap:8px}
@@ -167,6 +167,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 <footer id="credits">
   <a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_1-8ba2ac31f354005783fab473602c34c3f4fd207150182061e425d366e4f34596.svg" alt="TMDB" width="130"></a>
   <p>Film ve dizi bilgileri ile afişler TMDB'den alınır. Bu uygulama TMDB API'sini kullanır; TMDB tarafından onaylanmış veya desteklenmiş değildir.</p>
+  <p class="kb">Kitap bilgileri ve kapakları Google Books ve Open Library'den alınır.</p>
 </footer>
 </main>
 
@@ -307,7 +308,7 @@ function persist(){assignOrder();const ok=saveLocal();push();return ok}
 function say(t){$('msg').textContent=t}
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const same=(a,b)=>(a.imdb&&a.imdb===b.imdb)||(a.type===b.type&&a.tmdb&&a.tmdb===b.tmdb)||
-  (a.type===b.type&&!(a.imdb&&b.imdb)&&!(a.tmdb&&b.tmdb)&&a.title.toLocaleLowerCase('tr')===b.title.toLocaleLowerCase('tr')&&a.year===b.year&&(a.author||'')===(b.author||''));
+  (a.type===b.type&&!(a.imdb&&b.imdb)&&!(a.tmdb&&b.tmdb)&&a.title.toLocaleLowerCase('tr')===b.title.toLocaleLowerCase('tr')&&(a.type==='book'||a.year===b.year)&&(a.author||'')===(b.author||''));
 
 function render(){
   if(page==='discover'){
@@ -412,9 +413,40 @@ async function tmdb(path,params={}){
 const fromTmdb=m=>({title:m.title||m.name,year:(m.release_date||m.first_air_date||'').slice(0,4),
   tmdb:m.id,poster:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:''});
 
+const httpsCover=u=>u?u.replace(/^http:/,'https:').replace('&edge=curl',''):'';
+async function bookSearch(q){
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+  const norm=v=>({title:v.title,author:v.author,pages:v.pages,year:v.year,poster:v.poster,type:'book'});
+  try{
+    const g='https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=15&q='+encodeURIComponent(q);
+    let items=(await get(g+'&langRestrict=tr')).items||[];
+    if(items.length<4)items=[...items,...((await get(g)).items||[]).filter(x=>!items.some(y=>y.id===x.id))];
+    return items.map(x=>x.volumeInfo).filter(v=>v?.title).map(v=>norm({title:v.title+(v.subtitle?': '+v.subtitle:''),author:(v.authors||[]).join(', '),pages:v.pageCount,year:(v.publishedDate||'').slice(0,4),poster:httpsCover(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail)}));
+  }catch{
+    const r=await get('https://openlibrary.org/search.json?limit=15&fields=title,author_name,number_of_pages_median,first_publish_year,cover_i&q='+encodeURIComponent(q));
+    return (r.docs||[]).map(d=>norm({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),pages:d.number_of_pages_median,year:d.first_publish_year,poster:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:''}));
+  }
+}
 async function search(){
   const t=$('term').value.trim();if(!t)return;
   $('results').textContent='Aranıyor…';
+  if(page==='book'){
+    try{
+      const r=(await bookSearch(t)).filter(b=>clean({...b,year:String(b.year||'')}));
+      $('results').replaceChildren(...r.map(b=>{
+        const d=clean({...b,year:String(b.year||'')}),row=el('div',{className:'item'});
+        if(d.poster)row.append(el('img',{src:d.poster,alt:'',referrerPolicy:'no-referrer'}));
+        row.append(el('span',{textContent:`${d.title}${d.author?' — '+d.author:''}${d.year?' ('+d.year+')':''}`}));
+        for(const [st,lab] of Object.entries(STATUS.book))row.append(el('button',{textContent:lab,onclick:()=>{
+          if(films.some(f=>same(f,d))){row.replaceChildren(el('span',{textContent:`${d.title} zaten listede.`}));return}
+          films.unshift({...d,status:st});persist();render();row.replaceChildren(el('span',{textContent:`${d.title} eklendi.`}));
+        }}));
+        return row;
+      }));
+      if(!r.length)$('results').textContent='Sonuç yok. Elle ekleyebilirsin.';
+    }catch{$('results').textContent='Kitap araması şu an yapılamadı. İnternetini kontrol et ya da elle ekle.'}
+    return;
+  }
   try{
     const type=page,r=(await tmdb('/search/'+type,{query:t})).results.slice(0,12);
     $('results').replaceChildren(...r.map(m=>{
@@ -513,7 +545,7 @@ $('expBtn').onclick=()=>{
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('impType').onchange=()=>{options($('impStatus'),$('impType').value,$('impStatus').value);preview()};
-$('addBtn').onclick=()=>{if(page==='book'){$('term').value='';openEdit(null);return}$('addTitle').textContent=$('addBtn').textContent;$('term').placeholder=$('term').ariaLabel=page==='tv'?'Dizi adı':'Film adı';$('term').value='';$('results').textContent='';$('add').showModal()};
+$('addBtn').onclick=()=>{$('addTitle').textContent=$('addBtn').textContent;$('term').placeholder=$('term').ariaLabel={movie:'Film adı',tv:'Dizi adı',book:'Kitap adı veya yazar'}[page];$('term').value='';$('results').textContent='';$('add').showModal()};
 $('impBtn').onclick=()=>{found=[];$('files').value='';$('impType').value=page;options($('impStatus'),page,'watched');preview();$('imp').showModal()};
 $('setBtn').onclick=()=>{$('key').value=read(KEY,'');$('set').showModal()};
 $('saveKey').onclick=()=>{try{localStorage.setItem(KEY,$('key').value.trim());say('Anahtar kaydedildi.');pushKey()}catch{say('Anahtar kaydedilemedi.')}$('set').close()};
