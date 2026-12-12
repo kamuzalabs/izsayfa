@@ -250,7 +250,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
   <div class="row end"><button id="fill">Eksik afişleri tamamla</button><button data-close>Kapat</button><button class="primary" id="saveKey">Kaydet</button></div>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js" referrerpolicy="no-referrer"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
@@ -517,7 +517,7 @@ async function search(){
     if(!r.length)$('results').textContent='Sonuç yok. Elle ekleyebilirsin.';
   }catch(e){$('results').textContent=e.message}
 }
-$('find').onclick=search;$('term').onkeydown=e=>{if(e.key==='Enter')search()};
+$('find').onclick=search;$('term').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229)return;search()}};
 $('manual').onclick=()=>{$('add').close();openEdit(null);$('eTitle').value=$('term').value.trim()};
 
 let filling=false;
