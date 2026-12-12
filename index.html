@@ -266,6 +266,9 @@ const count=n=>Math.max(0,Math.round(+n||0));
 let films=[], broken=false;
 try{films=JSON.parse(read(STORE,'[]')).map(clean).filter(Boolean)}catch{broken=true}
 let sortable=null, filter='all', editing=null, found=[];
+/* Her sayfa (film/dizi/kitap) kendi filtre seçimini hatırlar */
+let filters={};try{filters=JSON.parse(localStorage.getItem('izsayfaFilters')||'{}')||{}}catch{}
+const validFilter=(pg,f)=>['all','watched','want'].includes(f)||(pg!=='movie'&&['watching','dropped'].includes(f));
 const pageOf=()=>location.hash==='#diziler'?'tv':location.hash==='#kitaplar'?'book':location.hash==='#kesfet'?'discover':'movie';
 let page=pageOf(), selecting=false, visible=[];
 function options(select,type,value){
@@ -325,6 +328,8 @@ function render(){
     return;
   }
   const q=$('q').value.toLocaleLowerCase('tr'),s=$('sort').value;
+  filter=validFilter(page,filters[page])?filters[page]:'all';
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filter));
   const mine=films.filter(f=>f.type===page);
   const list=visible=mine.filter(f=>(filter==='all'||f.status===filter)&&(f.title+' '+(f.author||'')+' '+f.note).toLocaleLowerCase('tr').includes(q))
     .sort((a,b)=>s==='title'?a.title.localeCompare(b.title,'tr'):s==='rating'?b.rating-a.rating:s==='year'?(+b.year)-(+a.year):s==='added'?(b.finished||b.added).localeCompare(a.finished||a.added):s==='author'?(a.author||'').localeCompare(b.author||'','tr'):0);
@@ -605,7 +610,7 @@ $('setBtn').onclick=()=>{$('key').value=read(KEY,'');$('set').showModal()};
 $('saveKey').onclick=()=>{try{localStorage.setItem(KEY,$('key').value.trim());say('Anahtar kaydedildi.');pushKey()}catch{say('Anahtar kaydedilemedi.')}$('set').close()};
 $('fill').onclick=()=>{$('set').close();fill()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=filters[page]=b.dataset.f;try{localStorage.setItem('izsayfaFilters',JSON.stringify(filters))}catch{}document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 const reset=()=>{selected.clear();render()};
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',reset));
 $('q').oninput=reset;$('sort').onchange=render;
@@ -637,7 +642,7 @@ if(window.Sortable)sortable=Sortable.create($('grid'),{draggable:'.film',animati
 else say('Sürükleyip sıralama yüklenemedi. Sırayı düzenleme penceresinden değiştirebilirsin.');
 document.addEventListener('click',e=>{if(!e.target.closest('#menu summary'))$('menu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').open=false});
-window.onhashchange=()=>{page=pageOf();window.scrollTo(0,0);selecting=false;say('');document.querySelector('[data-f=all]').click();reset()};
+window.onhashchange=()=>{page=pageOf();window.scrollTo(0,0);selecting=false;say('');reset()};
 /* ---- Keşfet ---- */
 const D={type:['tv','book'].includes(read('izsayfaKesfet','movie'))?read('izsayfaKesfet','movie'):'movie',genre:0,gpage:1,built:false,run:0,det:0,items:new Map(),pruned:false};
 let keyPending=false;
