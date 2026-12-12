@@ -422,12 +422,13 @@ const fromTmdb=m=>({title:m.title||m.name,year:(m.release_date||m.first_air_date
 const httpsCover=u=>u?u.replace(/^http:/,'https:').replace('&edge=curl',''):'';
 const cleanHtml=h=>h?new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim():'';
 const gbBase='https://www.googleapis.com/books/v1/volumes';
+const gbKey='AIzaSyB9CIH-npYAuRKZxA2uD93Kdp5FvIBzNs0'; /* Books API anahtarı: yalnızca pazer01.github.io ve yalnızca Books API için kısıtlı */
 /* Google Books anonim kotası düşük: istekleri sıraya alıp aralıklı gönder, 429'da bekleyip tekrar dene */
 let gbQ=Promise.resolve();
 function gbFetch(url){
   const run=async()=>{
     for(let i=0;;i++){
-      const r=await fetch(url);
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+gbKey);
       if(r.status!==429&&r.status!==503||i>=3)return r;
       await new Promise(ok=>setTimeout(ok,1500*(i+1)));
     }
