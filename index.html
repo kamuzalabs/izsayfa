@@ -979,7 +979,7 @@ function renderGames(box){
     el('button',{textContent:done?'Bugün tamamlandı':'Başla',disabled:!!done||!av.length,onclick:()=>gStart(box,av,5,gRng(gSeed(today)),{daily:true,title:'Günlük 5 soru'})}));
   const tb=(st.best||{}).timed;
   const timedCard=el('div',{className:'gcard gdaily'},el('h3',{textContent:'60 saniye'}),
-    el('p',{textContent:'Tüm oyunlardan karışık sorular. Süre bitene kadar ne kadar puan toplayabilirsin?'}),
+    el('p',{textContent:'Tüm oyunlardan karışık sorular. Süre sadece soruya bakarken işler: cevaplayınca durur, "Sonraki"ne basınca devam eder.'}),
     el('p',{className:'gstreak',textContent:tb?`En iyi: ${tb.s} puan`:'Henüz oynamadın'}),
     el('button',{textContent:'Başla',disabled:!av.length,onclick:()=>gStart(box,av,60,Math.random,{timed:true,title:'60 saniye'})}));
   const cards=Object.entries(GAMES).map(([k,G])=>{
@@ -997,12 +997,13 @@ function renderGames(box){
     el('div',{className:'head'},el('h2',{textContent:`Rozetler (${got.size}/${BADGES.length})`})),badges));
 }
 function gPlay(box,qs,meta){
-  let i=0,score=0,tm=null,done=false,cur=null,left=60,tspan=null;
+  let i=0,score=0,tm=null,done=false,cur=null,left=60,tspan=null,paused=false;
   const total=qs.length,max=qs.reduce((s,q)=>s+q.max,0);
   const stop=()=>{if(tm){clearInterval(tm);tm=null}};
   const step=()=>{
     if(done)return;
     if(i>=total)return finish();
+    paused=false;
     const q=qs[i],sc=el('span',{textContent:`Puan: ${score}`});
     tspan=el('span',{textContent:meta.timed?`Süre: ${left}`:`Soru ${i+1}/${total}`});
     const wrap=cur=el('section',{className:'game gq'},
@@ -1018,8 +1019,8 @@ function gPlay(box,qs,meta){
         info.textContent=d?`Senin puanın ${q.correct} idi. +${pts} puan.`:'Tam isabet! +3 puan.'}
       else{pts=val===q.correct?1:0;btn.classList.add(pts?'ok':'bad');opts.children[q.correct].classList.add('ok');info.textContent=(pts?'Doğru! ':'Yanlış. ')+q.reveal}
       score+=pts;sc.textContent=`Puan: ${score}`;if(sh&&sh.reveal)sh.reveal();
-      if(meta.timed)setTimeout(()=>{if(cur===wrap&&!done){i++;step()}},750);
-      else{nextBtn.hidden=false;nextBtn.focus()}
+      if(meta.timed){paused=true;tspan.textContent=`Süre: ${Math.max(0,left)} (durdu)`}
+      nextBtn.hidden=false;nextBtn.focus();
     };
     (q.rate?Array.from({length:10},(_,n)=>String(n+1)):q.opts).forEach((t,n)=>opts.append(el('button',{textContent:t,onclick:e=>answer(q.rate?n+1:n,e.currentTarget)})));
     wrap.append(opts,info,nextBtn);box.replaceChildren(wrap);
@@ -1056,6 +1057,7 @@ function gPlay(box,qs,meta){
   };
   if(meta.timed)tm=setInterval(()=>{
     if(done||!cur||!cur.isConnected){done=true;stop();return}
+    if(paused)return;
     left--;if(tspan)tspan.textContent=`Süre: ${Math.max(0,left)}`;
     if(left<=0)finish();
   },1000);
