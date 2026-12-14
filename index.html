@@ -3,64 +3,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5e4d7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1d1512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0e15" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACPElEQVR42u3cO27CQBRA0TFiCwg62Acde6GgpkOiQqKjpmAvdOyDkmWkjfKx/Bl7bM+5/TwUfPwMiZRiuVgH6a9m3gLBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4BIfgkOZ5/tjX27vukdNxk9u7VOT2z1sasMiWyIyMnifAMU0ZufmYkcGHzSE4+rrRc1geNofgEByCQ3AIDgV/ePuvz/5c98jqcXHxJo6jAYvvBxGZ7GOlsYyIEzREHLGuKx9TwxH3ivLh24oywNHFjW552ByCQ3AIDgW/IVVZ2+e97pHX7gAHFmUHExLxWBmojIgT4JimjLQ+4Bi6jIQ+4BAcY14bqZYHHIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkNwSHBo4DhWj0vPM0/HTfRXLJ/52h2iv2IXM20OjQpH3OVRZVrc5VFlWtwbvf+1kXJzxPJRfU4sH9XnxLqiSWQkfqy091F3QnsfdSe0v66pZIQQiuVinfzZ9tmfe4Z1vb27ZvGj7fM+IhYDwiEfSAWH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcgkNwCA4JDsEhOASH4BAcgkNwCA7BITik330B3hJo9WwohOoAAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACPElEQVR42u3cO27CQBRA0TFiCwg62Acde6GgpkOiQqKjpmAvdOyDkmWkjfKx/Bl7bM+5/TwUfPwMiZRiuVgH6a9m3gLBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4BIfgkOZ5/tjX27vukdNxk9u7VOT2z1sasMiWyIyMnifAMU0ZufmYkcGHzSE4+rrRc1geNofgEByCQ3AIDgV/ePuvz/5c98jqcXHxJo6jAYvvBxGZ7GOlsYyIEzREHLGuKx9TwxH3ivLh24oywNHFjW552ByCQ3AIDgW/IVVZ2+e97pHX7gAHFmUHExLxWBmojIgT4JimjLQ+4Bi6jIQ+4BAcY14bqZYHHIJDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkNwSHBo4DhWj0vPM0/HTfRXLJ/52h2iv2IXM20OjQpH3OVRZVrc5VFlWtwbvf+1kXJzxPJRfU4sH9XnxLqiSWQkfqy091F3QnsfdSe0v66pZIQQiuVinfzZ9tmfe4Z1vb27ZvGj7fM+IhYDwiEfSAWH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcgkNwCA4JDsEhOASH4BAcgkNwCA7BITik330B3hJo9WwohOoAAAAASUVORK5CYII=">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap">
 <title>İzSayfa</title>
 <meta name="description" content="İzlediğin filmleri, dizileri ve okuduğun kitapları tek listede tut; puanla, not al, sırala.">
 <link rel="manifest" href="manifest.webmanifest">
-<style>
-/* Hallmark · shape: app screen · genre: editorial · theme: Carnival (deal 1/3, seed personal-diary-app-tracking-a980·2f8d87d7·2026-12-14·r0) · redesign: full
- * nav: kept shell, a ruled tab row (desktop) and a ruled bottom bar (phone) · signature: the poster wall, every poster a print pinned up with a hard ink shadow and a mustard rating tab · states: empty, loading, error, selecting · carnival: cold-snap, the second accent moves per shelf (oxblood films, navy series, green books, plum discover)
- * axes: light/display-heavy/chromatic-yellow · posture: full-palette · modes: light+dark · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a tracker can look like any list app; the posters became pinned prints and each shelf took its own rule colour so the shelf is known at a glance */
-/* Hallmark · answered F7 · buttons, chips, inputs and the menu share one 2px edge on purpose: Carnival's controls are one printed block family; the primary is set apart by fill and shadow */
+<style id="th-classic">
+:root{--bg:#f3f2f7;--card:#fff;--fg:#17151f;--mut:#686478;--line:#e0dde9;--acc:#b8325a;--on:#fff;--glow:#b8325a24;--star:#ffc857}
+body[data-page=tv]{--acc:#4b4fd0;--glow:#4b4fd024}
+body[data-page=book]{--acc:#0d7563;--glow:#0d756324}
+body[data-page=discover]{--acc:#b45f06;--glow:#b45f0624}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0e15;--card:#1b1924;--fg:#efedf6;--mut:#a29eb3;--line:#302d3d;--acc:#ff7a9c;--on:#17101a;--glow:#ff7a9c22;color-scheme:dark}
+body[data-page=tv]{--acc:#9da2ff;--glow:#9da2ff22}body[data-page=book]{--acc:#52d3b6;--glow:#52d3b622}body[data-page=discover]{--acc:#ffb454;--glow:#ffb45422}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif;background:radial-gradient(120% 340px at 50% -60px,var(--glow),transparent) no-repeat,var(--bg)}
+main{max-width:1180px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+h1{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.1}h2{margin:0 0 12px;font-size:22px}
+a{color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.actions{display:flex;gap:8px;align-items:center}
+button,input,select,textarea,summary,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px;max-width:100%}
+button,summary,.btn,select{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+#menu{position:relative}#menu summary{list-style:none;min-width:44px;text-align:center;font-weight:700}#menu summary::-webkit-details-marker{display:none}
+#menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:230px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0004}
+#menu>div button{text-align:left}
+#stats,.mut{color:var(--mut)}#stats{font-size:13px;margin-top:2px}
+nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;width:max-content;margin-bottom:12px}
+nav a{display:flex;align-items:center;gap:8px;padding:9px 20px;border-radius:12px;text-decoration:none;color:var(--mut);font-weight:600}
+nav a[aria-current=page]{background:var(--acc);color:var(--on)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;gap:8px;margin-bottom:10px}#q{flex:1;min-width:0}#sort{min-width:0}
+.chips{display:flex;gap:8px;align-items:center}.chips .scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:1;min-width:0}
+#selBtn{flex:none;border-radius:99px;min-height:38px;padding:6px 18px;font-size:14px}
+.chips button{flex:none;border-radius:99px;min-height:38px;padding:6px 16px;font-size:14px}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#syncState,#msg{font-size:13px;margin-top:8px}#msg{min-height:1.4em;margin-bottom:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px}
+#grid>p{grid-column:1/-1;text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:18px}
+.film{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column;gap:2px;min-width:0;border-radius:14px}
+.poster{position:relative;aspect-ratio:2/3;width:100%;border-radius:14px;margin-bottom:6px;overflow:hidden;display:grid;place-items:center;text-align:center;background:linear-gradient(155deg,var(--glow),transparent 70%),var(--card);border:1px solid var(--line);box-shadow:0 8px 20px -10px #0007;transition:transform .18s}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster>span:not(.badge){padding:10px;overflow-wrap:anywhere;font-weight:600;color:var(--mut)}
+.badge{position:absolute;top:7px;right:7px;padding:2px 8px;border-radius:99px;background:#121018e0;color:var(--star);font-size:12px;font-weight:700}
+@media (hover:hover){.film:hover .poster{transform:translateY(-4px)}}
+.film b,.film small{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.film b{font-size:14px;line-height:1.3}.film small{color:var(--mut);font-size:12px}
+.film small.state{color:var(--acc);font-weight:600}
+.film.sel .poster{outline:4px solid var(--acc);outline-offset:-1px}
+.sortable-ghost{opacity:.35}
+#credits{margin-top:40px;text-align:center;color:var(--mut);font-size:12px}#credits img{height:auto;max-width:130px}
+#credits .kb{display:none}body[data-page=discover] #credits .kb{display:block}body[data-page=book] #credits>:not(.kb){display:none}body[data-page=book] #credits .kb{display:block}
+#discover{display:none}body[data-page=discover] #discover{display:block}
+body[data-page=discover] :is(.tools,.chips,#grid,#bar){display:none!important}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.game{display:grid;gap:14px;margin-top:14px}
+.gsub{margin:0;color:var(--mut)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.gcard h3{margin:0;font-size:16px}.gcard p{margin:0;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.gcard button{margin-top:auto}.gcard.off{opacity:.65}
+.gdaily{border-color:var(--acc);background:linear-gradient(135deg,var(--glow),var(--card))}
+.gstreak{font-weight:600;color:var(--fg)!important}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.gq h2{margin:0;font-size:20px;text-wrap:balance}
+.gshow{display:flex;justify-content:center}
+.gposter{position:relative;width:min(190px,52vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}
+.gposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gposter>span{padding:10px;font-weight:600;color:var(--mut)}
+.gbadges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gbadge{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.gbadge span{font-size:12px;color:var(--mut)}.gbadge.off{opacity:.55}.gbadge.on{border-color:var(--acc);background:linear-gradient(135deg,var(--glow),var(--card))}
+.gnew{margin:0;font-weight:700;color:var(--acc)}
+.gtitle{font-size:26px;font-weight:700;text-align:center;text-wrap:balance;padding:10px 6px;overflow-wrap:anywhere}
+.gplot{margin:0;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 14px 14px 0;line-height:1.5}
+.gwho{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.gopts{display:grid;gap:10px}.gopts.grate{grid-template-columns:repeat(5,1fr)}
+.gopts button{min-height:48px;text-align:left}.gopts.grate button{text-align:center;padding:6px 0}
+.gopts button.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.gopts button.bad{background:#c0392b;border-color:#c0392b;color:#fff}
+.ginfo{margin:0;min-height:1.4em;color:var(--mut);overflow-wrap:anywhere}
+.gend{text-align:center;justify-items:center}.gend h2{margin:0}
+.gscore{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gactions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
-/* tokens */
+.drow{margin:20px 0}.drow h2{margin:0;font-size:19px}.drow p{margin:2px 0 8px;font-size:13px;color:var(--mut)}
+.drow .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.drow .head button{min-height:36px;padding:4px 12px;font-size:13px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:none}
+.dcard{flex:none;width:118px;scroll-snap-align:start;padding:0;border:0;background:none;min-height:0;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:12px}
+.dcard .poster{margin:0}.dcard b{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dcard.listed .poster img,.dcard.listed .poster>span:not(.badge){opacity:.35}.dcard.listed b{color:var(--mut)}
+.badge.tick{right:auto;left:6px;color:#fff;background:var(--acc);font-size:11px}
+.gchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin-bottom:12px}
+.gchips button{flex:none;border-radius:99px;min-height:38px;padding:6px 16px;font-size:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px 10px;margin-bottom:12px}.dgrid .dcard{width:auto}
+@media (min-width:641px){.dcard{width:150px}}
+#detText{line-height:1.55;margin:12px 0}
+.film[aria-pressed] .poster::after{content:"";position:absolute;top:7px;left:7px;width:26px;height:26px;border-radius:50%;background:#0008;border:2px solid #fff;display:grid;place-items:center;color:var(--on);font-weight:700}
+.film[aria-pressed=true] .poster::after{content:"✓";background:var(--acc)}
+#bar{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(860px,calc(100% - 20px));justify-content:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0005;font-size:14px}
+#selDel{color:var(--acc);font-weight:700}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:20px;width:min(560px,94vw);max-height:90vh;max-height:90dvh;padding:20px;overscroll-behavior:contain}
+dialog::backdrop{background:#0a0810b0;backdrop-filter:blur(3px)}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}
+dialog input:not([type=checkbox]):not([type=file]),dialog textarea,dialog select{width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.list{max-height:300px;overflow:auto;margin:10px 0}
+.item{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--fg);font-size:14px;margin:0}
+.item img{width:42px;height:63px;object-fit:cover;border-radius:6px;flex:none}.item .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.item .body>span{overflow-wrap:anywhere}
+.item .acts{display:flex;flex-wrap:wrap;gap:6px}.item .acts button{min-height:36px;padding:4px 12px;font-size:13px}
+.item .acts button.cur{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+.end{justify-content:flex-end;margin-top:16px}
+@media (max-width:640px){
+  body{background-image:radial-gradient(150% 240px at 50% -50px,var(--glow),transparent)}
+  main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+  nav{position:fixed;z-index:20;left:0;right:0;bottom:0;width:auto;margin:0;border-width:1px 0 0;border-radius:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  nav a{flex:1;flex-direction:column;gap:2px;padding:6px;font-size:12px}
+  nav a[aria-current=page]{background:var(--glow);color:var(--acc)}
+  body.selecting nav{display:none}
+  #addBtn{position:fixed;z-index:21;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;font-size:0;box-shadow:0 10px 24px -4px #0007}
+  #addBtn::before{content:"+";font-size:32px;font-weight:400;line-height:1}
+  body.selecting #addBtn{display:none}
+  #sort{width:42%}
+  #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+  .poster{border-radius:10px;font-size:12px}
+  .film b{font-size:13px}.film small{font-size:11px}.film small.date,.film small.note{display:none}
+  .badge{top:5px;right:5px;padding:1px 6px;font-size:11px}
+  #bar{bottom:0;width:100%;border-radius:18px 18px 0 0;border-width:1px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #bar>b{width:100%;text-align:center}#bar button,#bar select{flex:1 1 42%;font-size:13px}
+  dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+  #edit .end{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0}
+  .end button{flex:1}
+}
+@media (max-width:340px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* tema seçimi */
+#stats span+span::before{content:" · "}
+#stats b{font-weight:inherit}
+#menu>div .tema{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+#menu>div .tema span{grid-column:1/-1;font-size:13px;color:var(--mut);padding:0 4px}
+</style>
+<style id="th-hallmark" media="not all">
+/* Hallmark · shape: app screen · genre: editorial · theme: Carnival (deal 1/3, seed personal-diary-app-tracking-a980·2f8d87d7·2026-12-14·r0), Darkroom (deal 1/3, seed personal-film-book-diary-3d34·2f8d87d7·2026-12-14·r0, by request as a second skin), Hum (deal 2/3 of the first seed, by request as a third skin) · redesign: full
+ * nav: kept shell, a ruled tab row (desktop) and a ruled bottom bar (phone) · signature: the poster wall, every poster a print on the wall in the skin's own material · states: empty, loading, error, selecting · carnival: cold-snap, the second accent moves per shelf · darkroom: amber · hum: pear, one ink per shelf
+ * axes: light/display-heavy/chromatic-yellow · posture: full-palette · modes: light+dark (carnival), dark (darkroom), light (hum) · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a tracker can look like any list app; the posters became the material of each skin and each shelf took its own colour so the shelf is known at a glance */
+/* Hallmark · answered F7 · buttons, chips, inputs and the menu share one edge recipe per skin on purpose; the primary is set apart by fill and shadow */
+/* Hallmark · waive 37 · six families across three skins, never more than two loaded at once: the font link is swapped per skin */
+/* Hallmark · user-selectable skins: this sheet loads only when the menu picks Afiş, Sinema or Kâğıt; the default Klasik skin is the owner's original sheet, kept as it was */
+
+/* shared scale */
 :root{
-  color-scheme:light;
   --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;
   --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.125rem;--text-xl:1.266rem;--text-2xl:1.424rem;--text-3xl:1.602rem;
   --dur-micro:120ms;--dur-short:220ms;--ease-out:cubic-bezier(.16,1,.3,1);
   --container:1180px;
   --z-raised:10;--z-dropdown:100;--z-sticky:200;--z-sticky-nav:300;
+}
+
+/* Afiş: Carnival, cold-snap */
+html[data-theme=carnival]{
+  color-scheme:light;
   --color-paper:oklch(92% 0.045 50);--color-paper-2:oklch(88% 0.050 45);--color-paper-3:oklch(82% 0.060 40);
   --color-ink:oklch(18% 0.080 20);--color-ink-2:oklch(28% 0.060 25);--color-muted:oklch(42% 0.050 30);
-  --color-edge:oklch(18% 0.080 20);
-  --color-accent:oklch(86% 0.18 95);--color-accent-ink:oklch(18% 0.080 20);
+  --color-edge:oklch(18% 0.080 20);--color-rule:oklch(82% 0.060 40);
+  --color-accent:oklch(86% 0.18 95);--color-accent-hover:oklch(86% 0.18 95);--color-accent-ink:oklch(18% 0.080 20);
   --shelf-movie:oklch(40% 0.21 25);--shelf-tv:oklch(38% 0.17 265);--shelf-book:oklch(40% 0.11 165);--shelf-discover:oklch(38% 0.16 330);
-  --color-shelf:var(--shelf-movie);--color-on-shelf:oklch(96% 0.025 60);
-  --color-focus:var(--color-shelf);
+  --color-on-shelf:oklch(96% 0.025 60);
   --color-scrim:oklch(18% 0.080 20 / .62);
-  --color-veil:oklch(18% 0.080 20 / .55);
   --color-error:oklch(48% 0.19 27);--color-success:oklch(44% 0.12 150);--color-on-state:oklch(97% 0.02 60);
   --font-display:"Big Shoulders Display",Impact,sans-serif;--font-body:"Golos Text",system-ui,sans-serif;
-  --radius:2px;--rule-hair:1px;--rule-bar:2px;
-  --shadow-card:4px 4px 0 var(--color-edge);--shadow-press:1px 1px 0 var(--color-edge);--shadow-lift:6px 6px 0 var(--color-edge);
+  --radius:2px;--radius-card:2px;--rule-hair:1px;--rule-bar:2px;
+  --shadow-card:4px 4px 0 var(--color-edge);--shadow-press:1px 1px 0 var(--color-edge);--shadow-lift:6px 6px 0 var(--color-edge);--shadow-poster-sm:3px 3px 0 var(--color-edge);
   --tracking-display:.015em;
 }
+@media (prefers-color-scheme:dark){
+  html[data-theme=carnival]{
+    color-scheme:dark;
+    --color-paper:oklch(17% 0.030 30);--color-paper-2:oklch(21% 0.034 30);--color-paper-3:oklch(25% 0.038 30);
+    --color-ink:oklch(93% 0.035 60);--color-ink-2:oklch(84% 0.035 55);--color-muted:oklch(72% 0.035 50);
+    --color-edge:oklch(40% 0.040 35);--color-rule:oklch(30% 0.038 30);
+    --color-accent:oklch(82% 0.15 95);--color-accent-hover:oklch(82% 0.15 95);--color-accent-ink:oklch(18% 0.080 20);
+    --shelf-movie:oklch(74% 0.14 25);--shelf-tv:oklch(76% 0.12 265);--shelf-book:oklch(76% 0.11 165);--shelf-discover:oklch(76% 0.12 330);
+    --color-on-shelf:oklch(17% 0.030 30);
+    --color-scrim:oklch(8% 0.02 30 / .72);
+    --color-error:oklch(70% 0.15 27);--color-success:oklch(72% 0.12 150);--color-on-state:oklch(17% 0.030 30);
+    --shadow-card:none;--shadow-press:none;--shadow-lift:none;--shadow-poster-sm:none;
+  }
+  html[data-theme=carnival] body{font-weight:350}
+}
+
+/* Sinema: Darkroom, amber safelight */
+html[data-theme=darkroom]{
+  color-scheme:dark;
+  --color-paper:oklch(12.5% 0.008 55);--color-paper-2:oklch(16% 0.009 55);--color-paper-3:oklch(20.5% 0.01 55);
+  --color-ink:oklch(92% 0.012 78);--color-ink-2:oklch(80% 0.012 75);--color-muted:oklch(68% 0.012 65);
+  --color-edge:oklch(32% 0.01 55);--color-rule:oklch(26% 0.01 55);
+  --color-accent:oklch(73% 0.15 58);--color-accent-hover:oklch(79% 0.13 62);--color-accent-ink:oklch(12.5% 0.008 55);
+  --shelf-movie:oklch(73% 0.15 58);--shelf-tv:oklch(73% 0.15 58);--shelf-book:oklch(73% 0.15 58);--shelf-discover:oklch(73% 0.15 58);
+  --color-on-shelf:oklch(12.5% 0.008 55);
+  --color-scrim:oklch(6% 0.006 55 / .78);
+  --color-error:oklch(68% 0.16 27);--color-success:oklch(72% 0.12 150);--color-on-state:oklch(12.5% 0.008 55);
+  --font-display:"Sofia Sans Extra Condensed",ui-sans-serif,sans-serif;--font-body:"Barlow",ui-sans-serif,sans-serif;
+  --radius:0;--radius-card:0;--rule-hair:1px;--rule-bar:1px;
+  --shadow-card:none;--shadow-press:none;--shadow-lift:none;--shadow-poster-sm:none;
+  --tracking-display:-.005em;
+}
+
+/* Kâğıt: Hum, pear */
+html[data-theme=hum]{
+  color-scheme:light;
+  --color-paper:oklch(97% 0.012 95);--color-paper-2:oklch(94.5% 0.018 95);--color-paper-3:oklch(91% 0.022 95);
+  --color-ink:oklch(20% 0.014 255);--color-ink-2:oklch(29% 0.014 255);--color-muted:oklch(47% 0.014 255);
+  --color-edge:oklch(83% 0.04 88);--color-rule:oklch(87% 0.016 95);--color-card:oklch(98.8% 0.007 95);
+  --color-accent:oklch(87% 0.175 96);--color-accent-hover:oklch(87% 0.175 96);--color-accent-deep:oklch(72% 0.16 92);--color-accent-ink:oklch(20% 0.014 255);
+  --shelf-movie:oklch(52% 0.19 25);--shelf-tv:oklch(50% 0.17 250);--shelf-book:oklch(47% 0.12 155);--shelf-discover:oklch(50% 0.15 320);
+  --color-on-shelf:oklch(98.8% 0.007 95);
+  --color-scrim:oklch(20% 0.014 255 / .45);
+  --color-shade:oklch(20% 0.014 255 / .22);--color-shade-soft:oklch(20% 0.014 255 / .06);
+  --color-error:oklch(50% 0.19 25);--color-success:oklch(46% 0.12 155);--color-on-state:oklch(98.8% 0.007 95);
+  --font-display:"Chillax",ui-rounded,ui-sans-serif,sans-serif;--font-body:var(--font-display);
+  --radius:16px;--radius-card:24px;--rule-hair:1px;--rule-bar:2px;
+  --shadow-card:0 1px 2px var(--color-shade-soft),0 12px 28px -14px var(--color-shade);
+  --shadow-lift:0 2px 4px var(--color-shade-soft),0 18px 34px -14px var(--color-shade);
+  --shadow-press:0 1px 2px var(--color-shade-soft);
+  --shadow-poster-sm:0 1px 2px var(--color-shade-soft),0 8px 18px -10px var(--color-shade);
+  --tracking-display:-.03em;
+}
+
+body{--color-shelf:var(--shelf-movie);--color-focus:var(--color-shelf)}
 body[data-page=movie]{--color-shelf:var(--shelf-movie)}
 body[data-page=tv]{--color-shelf:var(--shelf-tv)}
 body[data-page=book]{--color-shelf:var(--shelf-book)}
 body[data-page=discover]{--color-shelf:var(--shelf-discover)}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --color-paper:oklch(17% 0.030 30);--color-paper-2:oklch(21% 0.034 30);--color-paper-3:oklch(25% 0.038 30);
-    --color-ink:oklch(93% 0.035 60);--color-ink-2:oklch(84% 0.035 55);--color-muted:oklch(72% 0.035 50);
-    --color-edge:oklch(40% 0.040 35);
-    --color-accent:oklch(82% 0.15 95);--color-accent-ink:oklch(18% 0.080 20);
-    --shelf-movie:oklch(74% 0.14 25);--shelf-tv:oklch(76% 0.12 265);--shelf-book:oklch(76% 0.11 165);--shelf-discover:oklch(76% 0.12 330);
---color-on-shelf:oklch(17% 0.030 30);
-    --color-scrim:oklch(8% 0.02 30 / .72);
-    --color-veil:oklch(8% 0.02 30 / .6);
-    --color-error:oklch(70% 0.15 27);--color-success:oklch(72% 0.12 150);--color-on-state:oklch(17% 0.030 30);
-    --shadow-card:none;--shadow-press:none;--shadow-lift:none;
-  }
-  body{font-weight:350}
-}
 
 /* base */
 *,*::before,*::after{box-sizing:border-box}
@@ -270,7 +452,7 @@ dialog input:not([type=checkbox]):not([type=file]),dialog textarea,dialog select
   body.selecting #addBtn{display:none}
   #sort{width:42%}
   #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-md) var(--space-sm)}
-  .poster{font-size:var(--text-xs);box-shadow:3px 3px 0 var(--color-edge)}
+  .poster{font-size:var(--text-xs);box-shadow:var(--shadow-poster-sm)}
   .poster>span:not(.badge){font-size:var(--text-md)}
   .film b{font-size:var(--text-xs)}
   .film small{font-size:11px}
@@ -283,10 +465,113 @@ dialog input:not([type=checkbox]):not([type=file]),dialog textarea,dialog select
   #edit .end{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--color-paper);padding:var(--space-sm) 0;border-top:var(--rule-hair) solid var(--color-paper-3)}
   .end button{flex:1}
 }
-@media (prefers-color-scheme:dark) and (max-width:640px){.poster{box-shadow:none}}
 @media (max-width:340px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* theme menu */
+#menu>div .tema{display:flex;flex-direction:column;margin-top:var(--space-2xs);padding-top:var(--space-xs);border-top:var(--rule-bar) solid var(--color-shelf)}
+#menu>div .tema span{padding:var(--space-2xs) var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
+
+/* Sinema: still as a print, hairlines, one safelight */
+html[data-theme=darkroom] :is(h1,h2,h3){font-weight:200}
+html[data-theme=darkroom] h1{font-size:clamp(4rem,12vw,7.5rem);line-height:.85}
+html[data-theme=darkroom] h2{font-size:var(--text-3xl)}
+html[data-theme=darkroom] body{font-size:1.0625rem}
+html[data-theme=darkroom] .drow h2,html[data-theme=darkroom] .gq h2{font-size:clamp(1.8rem,5vw,2.4rem)}
+html[data-theme=darkroom] .gcard h3{font-size:clamp(1.8rem,5vw,2.2rem)}
+html[data-theme=darkroom] :is(.poster>span:not(.badge),.gtitle){font-weight:400}
+html[data-theme=darkroom] .gscore{font-weight:200;font-size:clamp(6rem,24vw,10rem)}
+html[data-theme=darkroom] :is(button,summary,.btn){border-width:1px}
+html[data-theme=darkroom] :is(input,select,textarea){border:1px solid var(--color-muted)}
+html[data-theme=darkroom] .primary:hover{transform:none;background:var(--color-accent-hover)}
+html[data-theme=darkroom] .primary:active{transform:none;background:var(--color-accent)}
+html[data-theme=darkroom] button[aria-pressed=true],html[data-theme=darkroom] button[aria-pressed=true]:hover{background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
+html[data-theme=darkroom] .poster{border:1px solid var(--color-rule)}
+html[data-theme=darkroom] .film:hover .poster,html[data-theme=darkroom] .dcard:hover .poster,html[data-theme=darkroom] .film:active .poster,html[data-theme=darkroom] .dcard:active .poster{transform:none;border-color:var(--color-accent)}
+html[data-theme=darkroom] .film:hover b{color:var(--color-accent)}
+html[data-theme=darkroom] .badge{border:0}
+html[data-theme=darkroom] .gdaily{background:var(--color-paper-2);color:var(--color-ink);border-color:var(--color-accent)}
+html[data-theme=darkroom] .gdaily :is(h3,p,.gstreak){color:var(--color-ink)}
+html[data-theme=darkroom] .gdaily button{background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
+html[data-theme=darkroom] .gbadge.on b{box-shadow:none;color:var(--color-accent)}
+html[data-theme=darkroom] .gopts{border-top-width:1px}
+html[data-theme=darkroom] .gopts.grate button{border-width:1px}
+html[data-theme=darkroom] a{text-decoration-color:var(--color-rule);text-decoration-thickness:1px}
+html[data-theme=darkroom] a:hover{color:var(--color-ink);text-decoration-color:var(--color-accent)}
+
+/* Kâğıt: card stock that presses down, round everywhere */
+html[data-theme=hum] :is(h1,h2,h3){font-weight:600;text-transform:none;line-height:1.04}
+html[data-theme=hum] h1{font-size:clamp(2.6rem,7vw,4.2rem);letter-spacing:-.035em}
+html[data-theme=hum] body{font-weight:500}
+html[data-theme=hum] :is(.poster>span:not(.badge),.gtitle){text-transform:none;font-weight:600}
+html[data-theme=hum] header{border-bottom:0;padding-bottom:var(--space-xs)}
+html[data-theme=hum] :is(button,summary,.btn){border:0;border-radius:var(--radius);background:var(--color-card);box-shadow:inset 0 0 0 1px var(--color-rule),0 4px 0 0 var(--color-edge);font-weight:600;transition:transform var(--dur-micro) var(--ease-out),box-shadow var(--dur-micro) var(--ease-out),background-color var(--dur-micro)}
+html[data-theme=hum] :is(button,summary,.btn):hover{background:var(--color-card);transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--color-rule),0 6px 0 0 var(--color-edge)}
+html[data-theme=hum] :is(button,summary,.btn):active{transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--color-rule),0 1px 0 0 var(--color-edge)}
+html[data-theme=hum] button:disabled,html[data-theme=hum] button:disabled:hover{transform:none;box-shadow:inset 0 0 0 1px var(--color-rule)}
+html[data-theme=hum] .primary,html[data-theme=hum] .primary:hover{background:var(--color-accent);color:var(--color-accent-ink);box-shadow:0 4px 0 0 var(--color-accent-deep)}
+html[data-theme=hum] .primary:hover{box-shadow:0 6px 0 0 var(--color-accent-deep)}
+html[data-theme=hum] .primary:active{background:var(--color-accent);box-shadow:0 1px 0 0 var(--color-accent-deep)}
+html[data-theme=hum] button[aria-pressed=true],html[data-theme=hum] button[aria-pressed=true]:hover{background:var(--color-ink);color:var(--color-paper);box-shadow:0 4px 0 0 var(--color-ink-2)}
+html[data-theme=hum] :is(.chips button,#selBtn,.gchips button,.seg button,#menu summary){border-radius:999px}
+html[data-theme=hum] :is(input,select,textarea){border:1px solid var(--color-muted);border-radius:14px;background:var(--color-card)}
+html[data-theme=hum] input[type=checkbox]{border-radius:6px}
+html[data-theme=hum] #menu[open] summary{background:var(--color-ink);color:var(--color-paper)}
+html[data-theme=hum] :is(#menu>div,#bar,dialog,.gcard){border:1px solid var(--color-rule);border-radius:var(--radius-card);box-shadow:var(--shadow-card);background:var(--color-card)}
+html[data-theme=hum] #menu>div :is(button,.btn){box-shadow:none;border-radius:12px;border-bottom:0}
+html[data-theme=hum] #menu>div :is(button,.btn):hover{transform:none;background:var(--color-paper-2)}
+html[data-theme=hum] #menu>div .tema{border-top:1px solid var(--color-rule)}
+html[data-theme=hum] #menu>div .tema button[aria-pressed=true]{background:var(--color-ink);color:var(--color-paper);box-shadow:none}
+html[data-theme=hum] dialog h2{border-bottom:0;padding-bottom:0}
+html[data-theme=hum] .poster{border:0;border-radius:var(--radius);box-shadow:var(--shadow-card)}
+html[data-theme=hum] .film:hover .poster,html[data-theme=hum] .dcard:hover .poster{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+html[data-theme=hum] .film:active .poster,html[data-theme=hum] .dcard:active .poster{transform:translateY(1px);box-shadow:var(--shadow-press)}
+html[data-theme=hum] .badge{top:var(--space-xs);right:var(--space-xs);border:0;border-radius:999px;padding:var(--space-3xs) var(--space-xs)}
+html[data-theme=hum] .badge.tick{left:var(--space-xs);right:auto;border:0}
+html[data-theme=hum] .film[aria-pressed] .poster::after{border-radius:999px}
+html[data-theme=hum] .film.sel .poster{outline-offset:4px;border-radius:var(--radius)}
+html[data-theme=hum] .gdaily{background:var(--color-accent);border-color:var(--color-accent-deep)}
+html[data-theme=hum] .gdaily button{background:var(--color-card)}
+html[data-theme=hum] .gposter{border:0;border-radius:var(--radius);box-shadow:var(--shadow-card)}
+html[data-theme=hum] .gplot{border-radius:var(--radius)}
+html[data-theme=hum] .gopts{border-top:0;gap:var(--space-xs)}
+html[data-theme=hum] .gopts button{border-radius:var(--radius);background:var(--color-card)}
+html[data-theme=hum] .gbadges{border-top:0}
+html[data-theme=hum] .gbadge.on b{box-shadow:inset 0 -.45em 0 var(--color-accent)}
+html[data-theme=hum] :is(.drow,.gbar){border-top-width:0;border-bottom-width:0}
+html[data-theme=hum] .drow{padding-top:0}
+html[data-theme=hum] a{color:var(--shelf-tv);text-decoration-color:currentColor}
+@media (max-width:640px){
+  html[data-theme=hum] nav{background:var(--color-card);border-top:1px solid var(--color-rule);box-shadow:0 -8px 24px -16px var(--color-shade)}
+  html[data-theme=hum] nav a[aria-current=page]{box-shadow:none}
+  html[data-theme=hum] nav a[aria-current=page] svg{background:var(--color-accent);border-radius:999px;padding:var(--space-2xs) var(--space-sm);width:22px;height:22px;box-sizing:content-box;color:var(--color-accent-ink)}
+  html[data-theme=hum] #addBtn{border-radius:999px}
+  html[data-theme=hum] dialog{border-radius:var(--radius-card) var(--radius-card) 0 0;border-width:1px 0 0}
+  html[data-theme=hum] #bar{border-radius:var(--radius-card) var(--radius-card) 0 0}
+}
 </style>
+<link id="temaFont" rel="stylesheet" href="data:text/css,">
+<script>
+(function(){
+  var FONTS={carnival:'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Golos+Text:wght@400;500;600&display=swap',
+    darkroom:'https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@400;500;600&display=swap',
+    hum:'https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap'};
+  var BARS={classic:['#f3f2f7','#0f0e15'],carnival:['#f5e4d7','#1d1512'],darkroom:['#0c0a08','#0c0a08'],hum:['#f8f6ee','#f8f6ee']};
+  window.izTema=function(t,save){
+    if(!BARS[t])t='classic';
+    var root=document.documentElement,on=t!=='classic';
+    root.dataset.theme=t;
+    document.getElementById('th-classic').media=on?'not all':'all';
+    document.getElementById('th-hallmark').media=on?'all':'not all';
+    var f=document.getElementById('temaFont');if(on&&f.getAttribute('href')!==FONTS[t])f.setAttribute('href',FONTS[t]);
+    var m=document.querySelectorAll('meta[name=theme-color]');if(m[0])m[0].content=BARS[t][0];if(m[1])m[1].content=BARS[t][1];
+    document.querySelectorAll('[data-tema]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.tema===t)});
+    if(save)try{localStorage.setItem('izsayfaTema',t)}catch(e){}
+  };
+  var t='classic';try{t=localStorage.getItem('izsayfaTema')||'classic'}catch(e){}
+  izTema(t);
+})();
+</script>
 </head>
 <body>
 <main>
@@ -301,6 +586,12 @@ dialog input:not([type=checkbox]):not([type=file]),dialog textarea,dialog select
       <button id="authBtn">Google ile giriş</button>
       <button id="delAccBtn" hidden>Hesabımı sil</button>
       <a class="btn" href="gizlilik.html">Gizlilik</a>
+      <div class="tema" role="group" aria-labelledby="temaLbl"><span id="temaLbl">Tema</span>
+        <button type="button" data-tema="classic" aria-pressed="true">Klasik</button>
+        <button type="button" data-tema="carnival" aria-pressed="false">Afiş</button>
+        <button type="button" data-tema="darkroom" aria-pressed="false">Sinema</button>
+        <button type="button" data-tema="hum" aria-pressed="false">Kâğıt</button>
+      </div>
     </div></details>
   </div>
 </header>
@@ -1462,6 +1753,10 @@ if(window.firebase?.firestore){
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>status('Giriş yapılamadı: '+e.code));
   };
 }else{$('authBtn').disabled=true;status('Eşitleme yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.')}
+</script>
+<script>
+document.querySelectorAll('[data-tema]').forEach(function(b){b.addEventListener('click',function(){izTema(b.dataset.tema,true)})});
+izTema(document.documentElement.dataset.theme);
 </script>
 </body>
 </html>
