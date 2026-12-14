@@ -76,6 +76,10 @@ body[data-page=discover] :is(.tools,.chips,#grid,#bar){display:none!important}
 .gposter{position:relative;width:min(190px,52vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}
 .gposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .gposter>span{padding:10px;font-weight:600;color:var(--mut)}
+.gbadges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gbadge{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.gbadge span{font-size:12px;color:var(--mut)}.gbadge.off{opacity:.55}.gbadge.on{border-color:var(--acc);background:linear-gradient(135deg,var(--glow),var(--card))}
+.gnew{margin:0;font-weight:700;color:var(--acc)}
 .gtitle{font-size:26px;font-weight:700;text-align:center;text-wrap:balance;padding:10px 6px;overflow-wrap:anywhere}
 .gplot{margin:0;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 14px 14px 0;line-height:1.5}
 .gwho{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -834,28 +838,58 @@ const GAMES={
     make(p,used,r){
       const c=p.filter(f=>!used.has(f.id));if(c.length<1||p.length<4)return null;
       const f=gPick(c,r);used.add(f.id);
-      const words=norm(f.title).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3);
-      let ov=gInfo.get(f.id).ov;
-      for(const w of words)ov=ov.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu'),'▒▒▒');
-      if(ov.length>300)ov=ov.slice(0,300).replace(/\s\S*$/,'')+'…';
+      const ov=gMask(gInfo.get(f.id).ov,f.title);
       const opts=gShuffle([f,...gShuffle(p.filter(x=>x.id!==f.id),r).slice(0,3)],r);
       return {prompt:'Bu özet hangi yapıma ait?',max:1,opts:opts.map(gLabel),correct:opts.indexOf(f),
         show:()=>({node:el('blockquote',{className:'gplot',textContent:ov})}),reveal:gLabel(f)};
+    }},
+  director:{name:'Yönetmeni bul',desc:'Filmin yönetmenini ya da dizinin yaratıcısını bul.',miss:'En az 6 film veya dizi ve internet bağlantısı gerekir.',net:true,
+    pool:()=>gUniq(films.filter(f=>f.type!=='book'&&f.tmdb),f=>f.title),ok:p=>p.length>=6&&!!apiKey(),
+    prep:(p,r)=>gLoadInfo(p,r,i=>i.dir.length>0),
+    make(p,used,r){
+      for(let t=0;t<40;t++){
+        const f=gPick(p,r);if(used.has(f.id))continue;
+        const mine=gInfo.get(f.id).dir;
+        const others=gUniq(p.flatMap(x=>gInfo.get(x.id).dir).filter(n=>!mine.includes(n)),n=>n);
+        if(others.length<3)continue;
+        used.add(f.id);
+        const opts=gShuffle([mine[0],...gShuffle(others,r).slice(0,3)],r);
+        return {prompt:f.type==='tv'?'Bu dizinin yaratıcısı kim?':'Bu filmin yönetmeni kim?',max:1,opts,correct:opts.indexOf(mine[0]),
+          show:()=>({node:el('div',{className:'gtitle',textContent:gLabel(f)})}),reveal:mine.join(', ')};
+      }
+      return null;
+    }},
+  tagline:{name:'Sloganı bul',desc:'Filmin ya da dizinin sloganından adını tahmin et.',miss:'En az 6 film veya dizi ve internet bağlantısı gerekir. Sloganı olmayan yapımlar elenir.',net:true,
+    pool:()=>gUniq(films.filter(f=>f.type!=='book'&&f.tmdb),f=>f.title),ok:p=>p.length>=6&&!!apiKey(),
+    prep:(p,r)=>gLoadInfo(p,r,i=>i.tag.length>=6),
+    make(p,used,r){
+      const c=p.filter(f=>!used.has(f.id));if(!c.length||p.length<4)return null;
+      const f=gPick(c,r);used.add(f.id);
+      const opts=gShuffle([f,...gShuffle(p.filter(x=>x.id!==f.id),r).slice(0,3)],r);
+      return {prompt:'Bu slogan hangi yapıma ait?',max:1,opts:opts.map(gLabel),correct:opts.indexOf(f),
+        show:()=>({node:el('blockquote',{className:'gplot',textContent:'“'+gMask(gInfo.get(f.id).tag,f.title)+'”'})}),reveal:gLabel(f)};
     }}
 };
-/* TMDB'den özet ve oyuncu bilgisi: tek istekle alınır, 30 gün saklanır */
+/* TMDB'den özet, oyuncu, yönetmen ve slogan: tek istekle alınır, 30 gün saklanır */
 const gInfo=new Map();
 async function gLoadInfo(p,r,good){
+  if(!gLoadInfo.c){gLoadInfo.c=1;try{Object.keys(localStorage).filter(k=>k.startsWith('tg:i:')).forEach(k=>localStorage.removeItem(k))}catch{}}
   const sample=gShuffle(p,r).slice(0,20);
   await Promise.all(sample.map(async f=>{
     try{
-      const d=await cached(`tg:i:${f.type}:${f.tmdb}`,720,()=>tmdb(`/${f.type}/${f.tmdb}`,{append_to_response:'credits'}),
-        d=>({ov:d.overview||'',cast:((d.credits||{}).cast||[]).slice(0,40).map(c=>c.name)}));
+      const d=await cached(`tg:i2:${f.type}:${f.tmdb}`,720,()=>tmdb(`/${f.type}/${f.tmdb}`,{append_to_response:'credits'}),
+        d=>({ov:d.overview||'',tag:d.tagline||'',cast:((d.credits||{}).cast||[]).slice(0,40).map(c=>c.name),
+          dir:Array.isArray(d.created_by)?d.created_by.map(c=>c.name).slice(0,3):((d.credits||{}).crew||[]).filter(c=>c.job==='Director').map(c=>c.name).slice(0,3)}));
       gInfo.set(f.id,d);
     }catch{}
   }));
   return sample.filter(f=>gInfo.has(f.id)&&good(gInfo.get(f.id)));
 }
+const gMask=(text,title)=>{
+  let t=text;
+  for(const w of norm(title).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3))t=t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu'),'▒▒▒');
+  return t.length>300?t.slice(0,300).replace(/\s\S*$/,'')+'…':t;
+};
 async function gBuild(keys,n,r){
   const pools={},used={},qs=[];let ks=[...keys];
   await Promise.all(ks.map(async k=>{const G=GAMES[k];let p=G.pool();if(G.prep)p=await G.prep(p,r);pools[k]=p;used[k]=new Set()}));
@@ -872,6 +906,46 @@ async function gStart(box,keys,n,r,meta){
   if(!qs.length){box.replaceChildren(el('section',{className:'game'},note('Soru hazırlanamadı. İnternet bağlantını kontrol edip tekrar dene.'),el('button',{textContent:'Menü',onclick:()=>renderGames(box)})));return}
   gPlay(box,qs,meta);
 }
+/* Rozetler */
+const BADGES=[
+  {id:'first',name:'İlk adım',desc:'İlk oyununu tamamla.',ok:st=>Object.keys(st.best||{}).length>0||!!(st.daily&&st.daily.last)},
+  {id:'s3',name:'3 günlük seri',desc:'Günlük soruyu art arda 3 gün tamamla.',ok:st=>(st.maxStreak||0)>=3},
+  {id:'s7',name:'7 günlük seri',desc:'Günlük soruyu art arda 7 gün tamamla.',ok:st=>(st.maxStreak||0)>=7},
+  {id:'s30',name:'30 günlük seri',desc:'Günlük soruyu art arda 30 gün tamamla.',ok:st=>(st.maxStreak||0)>=30},
+  {id:'perfect',name:'Tam isabet',desc:'En az 5 soruluk bir turu hatasız bitir.',ok:st=>!!(st.flags||{}).perfect},
+  {id:'fast',name:'Hızlı eller',desc:'60 saniyede 20 puana ulaş.',ok:st=>(((st.best||{}).timed)||{}).s>=20},
+  {id:'all',name:'Her oyundan',desc:'5 farklı oyun oyna.',ok:st=>Object.keys(st.best||{}).filter(k=>k!=='timed').length>=5},
+  {id:'f100',name:'İlk 100 film',desc:'Listende 100 film olsun.',ok:()=>films.filter(f=>f.type==='movie').length>=100},
+  {id:'t25',name:'Dizi bağımlısı',desc:'Listende 25 dizi olsun.',ok:()=>films.filter(f=>f.type==='tv').length>=25},
+  {id:'b50',name:'Kitap kurdu',desc:'Listende 50 kitap olsun.',ok:()=>films.filter(f=>f.type==='book').length>=50},
+  {id:'r100',name:'Puancı',desc:'100 kayda puan ver.',ok:()=>films.filter(f=>f.rating>0).length>=100}
+];
+/* Bulut eşitleme: skorlar, seri ve rozetler users/{uid}/meta/game belgesinde */
+function gMerge(a,b){
+  a=a||{};b=b||{};const o={best:{},flags:{...(a.flags||{}),...(b.flags||{})},maxStreak:Math.max(a.maxStreak||0,b.maxStreak||0)};
+  for(const k of new Set([...Object.keys(a.best||{}),...Object.keys(b.best||{})])){
+    const x=(a.best||{})[k],y=(b.best||{})[k];
+    o.best[k]=!x?y:!y?x:(k==='timed'?(y.s>x.s?y:x):(y.s/y.m>x.s/x.m||(y.s/y.m===x.s/x.m&&y.s>x.s)?y:x));
+  }
+  const da=a.daily,db_=b.daily;
+  if(da||db_){
+    const l=!da?db_:!db_?da:(db_.last>da.last?db_:da.last>db_.last?da:((db_.streak||0)>(da.streak||0)?db_:da));
+    const sc={...((da||{}).scores||{}),...((db_||{}).scores||{})};
+    o.daily={last:l.last,streak:l.streak||0,scores:Object.fromEntries(Object.keys(sc).sort().slice(-30).map(k=>[k,sc[k]]))};
+  }
+  o.badges=[...new Set([...(a.badges||[]),...(b.badges||[])])];
+  return o;
+}
+const gCloud=st=>{if(db&&user)db.doc(`users/${user.uid}/meta/game`).set({data:JSON.stringify(st)}).catch(()=>{})};
+function gCloudIn(snap){
+  if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  const mine=gLoad();
+  if(!snap.exists){if(Object.keys(mine).length)gCloud(mine);return}
+  let remote={};try{remote=JSON.parse(snap.data().data||'{}')||{}}catch{}
+  const m=gMerge(mine,remote);gSave(m);
+  if(JSON.stringify(m)!==JSON.stringify(remote))gCloud(m);
+}
+
 async function gShare(title,score,max){
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1b1830');g.addColorStop(1,'#3a1d3f');
@@ -879,11 +953,11 @@ async function gShare(title,score,max){
   const F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   x.fillStyle='#fff';x.font=`700 72px ${F}`;x.fillText('İzSayfa',540,210);
   x.fillStyle='#cfcbe6';x.font=`400 48px ${F}`;x.fillText(title,540,300);
-  x.fillStyle='#fff';x.font=`800 330px ${F}`;x.fillText(`${score}/${max}`,540,760);
-  x.fillStyle='#cfcbe6';x.font=`400 44px ${F}`;x.fillText(`%${Math.round(score/max*100)} doğru`,540,860);
+  x.fillStyle='#fff';x.font=`800 330px ${F}`;x.fillText(max==null?String(score):`${score}/${max}`,540,760);
+  x.fillStyle='#cfcbe6';x.font=`400 44px ${F}`;x.fillText(max==null?'puan':`%${Math.round(score/max*100)} doğru`,540,860);
   x.fillText('Kendi film, dizi ve kitap listemden quiz',540,1180);
   x.fillStyle='#9a96b8';x.font=`400 36px ${F}`;x.fillText('kamuzalabs.github.io/izsayfa',540,1250);
-  const text=`İzSayfa'da ${title}: ${score}/${max}`;
+  const text=`İzSayfa'da ${title}: ${max==null?score+' puan':score+'/'+max}`;
   const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
   const file=new File([blob],'izsayfa-skor.png',{type:'image/png'});
   try{
@@ -893,6 +967,7 @@ async function gShare(title,score,max){
   const a=el('a',{href:URL.createObjectURL(blob),download:'izsayfa-skor.png'});document.body.append(a);a.click();a.remove();
   return 'saved';
 }
+
 function renderGames(box){
   const st=gLoad(),today=gDay(),dl=st.daily||{},done=(dl.scores||{})[today];
   const streak=dl.last===today||dl.last===gDay(-1)?dl.streak||0:0;
@@ -902,24 +977,36 @@ function renderGames(box){
     el('p',{textContent:done?`Bugünkü skorun: ${done.s}/${done.m}. Yeni sorular yarın.`:(av.length?'Listenden karışık 5 soru. Günde bir kez.':'Başlamak için listene afişli film, dizi ya da kitap ekle.')}),
     el('p',{className:'gstreak',textContent:`Seri: ${streak} gün`}),
     el('button',{textContent:done?'Bugün tamamlandı':'Başla',disabled:!!done||!av.length,onclick:()=>gStart(box,av,5,gRng(gSeed(today)),{daily:true,title:'Günlük 5 soru'})}));
+  const tb=(st.best||{}).timed;
+  const timedCard=el('div',{className:'gcard gdaily'},el('h3',{textContent:'60 saniye'}),
+    el('p',{textContent:'Tüm oyunlardan karışık sorular. Süre bitene kadar ne kadar puan toplayabilirsin?'}),
+    el('p',{className:'gstreak',textContent:tb?`En iyi: ${tb.s} puan`:'Henüz oynamadın'}),
+    el('button',{textContent:'Başla',disabled:!av.length,onclick:()=>gStart(box,av,60,Math.random,{timed:true,title:'60 saniye'})}));
   const cards=Object.entries(GAMES).map(([k,G])=>{
     const on=av.includes(k);
     return el('div',{className:'gcard'+(on?'':' off')},el('h3',{textContent:G.name}),el('p',{textContent:G.desc}),
       el('p',{className:'gbest',textContent:on?bestOf(k):G.miss}),
       el('button',{textContent:'Oyna',disabled:!on,onclick:()=>gStart(box,[k],10,Math.random,{game:k,title:G.name})}));
   });
+  const got=new Set(BADGES.filter(b=>b.ok(st)).map(b=>b.id));
+  const badges=el('div',{className:'gbadges'},...BADGES.map(b=>el('div',{className:'gbadge '+(got.has(b.id)?'on':'off'),title:b.desc},el('b',{textContent:b.name}),el('span',{textContent:b.desc}))));
   box.replaceChildren(el('section',{className:'game'},
     el('div',{className:'head'},el('h2',{textContent:'Oyun köşesi'})),
     el('p',{className:'gsub',textContent:'Soruları senin listenden hazırlıyoruz. İstediğin zaman, istediğin kadar oyna.'}),
-    dailyCard,el('div',{className:'ggrid'},...cards)));
+    el('div',{className:'ggrid'},dailyCard,timedCard),el('div',{className:'ggrid'},...cards),
+    el('div',{className:'head'},el('h2',{textContent:`Rozetler (${got.size}/${BADGES.length})`})),badges));
 }
 function gPlay(box,qs,meta){
-  let i=0,score=0;const total=qs.length,max=qs.reduce((s,q)=>s+q.max,0);
+  let i=0,score=0,tm=null,done=false,cur=null,left=60,tspan=null;
+  const total=qs.length,max=qs.reduce((s,q)=>s+q.max,0);
+  const stop=()=>{if(tm){clearInterval(tm);tm=null}};
   const step=()=>{
+    if(done)return;
     if(i>=total)return finish();
     const q=qs[i],sc=el('span',{textContent:`Puan: ${score}`});
-    const wrap=el('section',{className:'game gq'},
-      el('div',{className:'gbar'},el('span',{textContent:`Soru ${i+1}/${total}`}),sc,el('button',{textContent:'Çık',onclick:()=>renderGames(box)})),
+    tspan=el('span',{textContent:meta.timed?`Süre: ${left}`:`Soru ${i+1}/${total}`});
+    const wrap=cur=el('section',{className:'game gq'},
+      el('div',{className:'gbar'},tspan,sc,el('button',{textContent:'Çık',onclick:()=>{done=true;stop();renderGames(box)}})),
       el('h2',{textContent:q.prompt}));
     const sh=q.show?q.show():null;if(sh)wrap.append(el('div',{className:'gshow'},sh.node));
     const info=el('p',{className:'ginfo'}),opts=el('div',{className:'gopts'+(q.rate?' grate':'')});
@@ -930,34 +1017,48 @@ function gPlay(box,qs,meta){
       if(q.rate){const d=Math.abs(val-q.correct);pts=Math.max(0,3-d);btn.classList.add(d?'bad':'ok');opts.children[q.correct-1].classList.add('ok');
         info.textContent=d?`Senin puanın ${q.correct} idi. +${pts} puan.`:'Tam isabet! +3 puan.'}
       else{pts=val===q.correct?1:0;btn.classList.add(pts?'ok':'bad');opts.children[q.correct].classList.add('ok');info.textContent=(pts?'Doğru! ':'Yanlış. ')+q.reveal}
-      score+=pts;sc.textContent=`Puan: ${score}`;if(sh&&sh.reveal)sh.reveal();nextBtn.hidden=false;nextBtn.focus();
+      score+=pts;sc.textContent=`Puan: ${score}`;if(sh&&sh.reveal)sh.reveal();
+      if(meta.timed)setTimeout(()=>{if(cur===wrap&&!done){i++;step()}},750);
+      else{nextBtn.hidden=false;nextBtn.focus()}
     };
     (q.rate?Array.from({length:10},(_,n)=>String(n+1)):q.opts).forEach((t,n)=>opts.append(el('button',{textContent:t,onclick:e=>answer(q.rate?n+1:n,e.currentTarget)})));
     wrap.append(opts,info,nextBtn);box.replaceChildren(wrap);
   };
   const finish=()=>{
+    if(done)return;done=true;stop();
     const st=gLoad();let line='';
     if(meta.daily){
       const dl=st.daily||{},t=gDay();
       dl.streak=dl.last===gDay(-1)?(dl.streak||0)+1:1;dl.last=t;dl.scores={...(dl.scores||{}),[t]:{s:score,m:max}};
       const keys=Object.keys(dl.scores).sort().slice(-30);dl.scores=Object.fromEntries(keys.map(k=>[k,dl.scores[k]]));
-      st.daily=dl;line=`Seri: ${dl.streak} gün`;
+      st.daily=dl;st.maxStreak=Math.max(st.maxStreak||0,dl.streak);line=`Seri: ${dl.streak} gün`;
     }else{
-      st.best=st.best||{};const b=st.best[meta.game];
-      if(!b||score/max>b.s/b.m||(score/max===b.s/b.m&&score>b.s)){st.best[meta.game]={s:score,m:max};line=b?'Yeni en iyi skor!':'İlk skorun kaydedildi.'}
-      else line=`En iyi: ${b.s}/${b.m}`;
+      const key=meta.timed?'timed':meta.game;st.best=st.best||{};const b=st.best[key];
+      const better=!b||(meta.timed?score>b.s:(score/max>b.s/b.m||(score/max===b.s/b.m&&score>b.s)));
+      if(better){st.best[key]=meta.timed?{s:score,m:0}:{s:score,m:max};line=b?'Yeni en iyi skor!':'İlk skorun kaydedildi.'}
+      else line=meta.timed?`En iyi: ${b.s} puan`:`En iyi: ${b.s}/${b.m}`;
     }
-    gSave(st);
-    const pct=score/max,msg=pct>=.9?'Harika!':pct>=.6?'Gayet iyi.':pct>=.3?'Fena değil.':'Bir dahaki sefere.';
+    if(!meta.timed&&total>=5&&score===max)st.flags={...(st.flags||{}),perfect:1};
+    const nowOk=BADGES.filter(b=>b.ok(st)),newOnes=nowOk.filter(b=>!(st.badges||[]).includes(b.id));
+    st.badges=nowOk.map(b=>b.id);
+    gSave(st);gCloud(st);
+    const pct=meta.timed?(score>=20?1:score>=10?.6:.3):score/max,msg=pct>=.9?'Harika!':pct>=.6?'Gayet iyi.':pct>=.3?'Fena değil.':'Bir dahaki sefere.';
     const shareNote=el('p',{className:'ginfo'});
     box.replaceChildren(el('section',{className:'game gend'},
-      el('h2',{textContent:meta.title}),el('div',{className:'gscore',textContent:`${score}/${max}`}),
+      el('h2',{textContent:meta.title}),el('div',{className:'gscore',textContent:meta.timed?String(score):`${score}/${max}`}),
+      ...(meta.timed?[el('p',{className:'ginfo',textContent:'puan'})]:[]),
       el('p',{className:'ginfo',textContent:`${msg} ${line}`}),
+      ...(newOnes.length?[el('p',{className:'gnew',textContent:'Yeni rozet: '+newOnes.map(b=>b.name).join(', ')})]:[]),
       el('div',{className:'gactions'},
-        ...(meta.daily?[]:[el('button',{textContent:'Tekrar oyna',onclick:()=>gStart(box,[meta.game],10,Math.random,meta)})]),
-        el('button',{textContent:'Sonucu paylaş',onclick:async()=>{const r=await gShare(meta.title,score,max);shareNote.textContent=r==='saved'?'Görsel indirildi.':''}}),
+        ...(meta.daily?[]:[el('button',{textContent:'Tekrar oyna',onclick:()=>meta.timed?gStart(box,gAvail(),60,Math.random,meta):gStart(box,[meta.game],10,Math.random,meta)})]),
+        el('button',{textContent:'Sonucu paylaş',onclick:async()=>{const r=await gShare(meta.title,score,meta.timed?null:max);shareNote.textContent=r==='saved'?'Görsel indirildi.':''}}),
         el('button',{textContent:'Menü',onclick:()=>renderGames(box)})),shareNote));
   };
+  if(meta.timed)tm=setInterval(()=>{
+    if(done||!cur||!cur.isConnected){done=true;stop();return}
+    left--;if(tspan)tspan.textContent=`Süre: ${Math.max(0,left)}`;
+    if(left<=0)finish();
+  },1000);
   step();
 }
 async function loadDiscover(){
@@ -1178,10 +1279,11 @@ function start(u){
     if(snap.exists){try{localStorage.setItem(KEY,snap.data().tmdbKey||'')}catch{}}
     else if(read(KEY,''))pushKey();
   },fail));
+  stops.push(db.doc(`users/${u.uid}/meta/game`).onSnapshot({includeMetadataChanges:true},gCloudIn,()=>{}));
 }
 function clearDevice(){
   films=[];selected.clear();sync={uid:'',merged:false,since:[0,0],shadow:{},v:2};
-  try{[STORE,KEY,STATE].forEach(k=>localStorage.removeItem(k))}catch{}
+  try{[STORE,KEY,STATE,'izsayfaOyun'].forEach(k=>localStorage.removeItem(k))}catch{}
   render();
 }
 async function deleteAccount(){
@@ -1194,6 +1296,7 @@ async function deleteAccount(){
     const docs=(await db.collection(`users/${u.uid}/films`).get({source:'server'})).docs;
     for(let i=0;i<docs.length;i+=400){const batch=db.batch();docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit()}
     await db.doc(`users/${u.uid}/meta/settings`).delete();
+    await db.doc(`users/${u.uid}/meta/game`).delete();
     await u.delete();
     clearDevice();$('delAcc').close();say('Hesabın ve verilerin silindi.');
   }catch(e){
