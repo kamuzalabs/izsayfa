@@ -1155,7 +1155,41 @@ async function recommend(t){
   for(let i=0;i<20&&items.length<24;i++)for(const l of lists){const m=l[i];if(m&&!seen.has(m.id)&&!isListed(t,m)){seen.add(m.id);items.push(m)}}
   return {items,note:'Çünkü beğendiklerin: '+pick.map(x=>x.title).join(', ')};
 }
-const BOOK_SUBJECTS=[['Roman','roman'],['Polisiye','polisiye roman'],['Bilim kurgu','bilim kurgu'],['Fantastik','fantastik roman'],['Tarih','tarih'],['Biyografi','biyografi'],['Psikoloji','psikoloji'],['Felsefe','felsefe'],['Kişisel gelişim','kişisel gelişim'],['Şiir','şiir'],['Deneme','deneme'],['Çocuk','çocuk kitabı']];
+/* [ad, Google Books araması, Open Library konusu]. Open Library konusu olanlar oradan, okuyucu sayısına göre ve Türkçe baskısıyla gelir; olmayanlar ya da Open Library yanıt vermezse Google Books */
+const BOOK_SUBJECTS=[['Roman','roman','fiction'],['Polisiye','polisiye roman','detective_and_mystery_stories'],['Bilim kurgu','bilim kurgu','science_fiction'],['Fantastik','fantastik roman','fantasy'],['Tarih','tarih','history'],['Biyografi','biyografi','biography'],['Psikoloji','psikoloji'],['Felsefe','felsefe','philosophy'],['Kişisel gelişim','kişisel gelişim'],['Şiir','şiir','poetry'],['Deneme','deneme','essays'],['Çocuk','çocuk kitabı','juvenile_fiction']];
+const OL_PAGE=40;
+function olDoc(d){
+  const e=(d.editions?.docs||[])[0]||{};
+  if(!d.key||!(e.language||[]).includes('tur'))return null;
+  const cover=e.cover_i||d.cover_i;if(!cover)return null;
+  const isbns=e.isbn||[];
+  return {id:'ol'+d.key.split('/').pop(),olKey:d.key,title:e.title||d.title||'',author:(d.author_name||[]).slice(0,2).join(', '),pages:e.number_of_pages||0,year:String(d.first_publish_year||''),
+    poster:`https://covers.openlibrary.org/b/id/${cover}-M.jpg`,desc:'',cat:'',lang:'tr',isbn:isbns.find(x=>x.length===13)||isbns[0]||'',type:'book'};
+}
+async function olList(subject,page=1){
+  const url=`https://openlibrary.org/search.json?subject=${encodeURIComponent(subject)}&language=tur&lang=tr&sort=readinglog&limit=${OL_PAGE}&page=${page}`+
+    '&fields=key,title,author_name,cover_i,first_publish_year,editions,editions.title,editions.language,editions.cover_i,editions.isbn,editions.number_of_pages';
+  const j=await cached('tc:ol1:'+url,24,async()=>{
+    const r=await fetch(url);
+    if(!r.ok)throw Error('Open Library yanıt vermedi ('+r.status+').');
+    const docs=(await r.json()).docs||[];
+    return {raw:docs.length,items:docs.map(olDoc).filter(Boolean)};
+  });
+  const seen=new Set();
+  return {raw:j.raw,items:j.items.filter(v=>{const k=norm(v.title)+'|'+firstAuthor(v.author);if(seen.has(k))return false;seen.add(k);return true})};
+}
+/* Bir konunun kitapları, sayfa sayfa: önce Open Library, sonuç azsa ya da hata olursa Google Books */
+const bookSrc=new Map();
+async function bookList(subj,page=1){
+  const [name,gq,ol]=subj;
+  if(page===1)bookSrc.delete(name);
+  if(ol&&bookSrc.get(name)!=='gb'){
+    try{const r=await olList(ol,page);if(r.items.length>=8||page>1){bookSrc.set(name,'ol');return {items:r.items,last:r.raw<OL_PAGE||page>=10}}}catch{}
+  }
+  bookSrc.set(name,'gb');
+  const r=await gbList(gq,(page-1)*20);
+  return {items:r.items,last:r.raw<20||page>=10};
+}
 async function gbList(q,start=0){
   const url=`${gbBase}?printType=books&langRestrict=tr&maxResults=20&startIndex=${start}&q=${encodeURIComponent(q)}`;
   const j=await cached('tc:gb2:'+url,12,async()=>{
@@ -1525,7 +1559,7 @@ async function loadDiscover(){
   const res=r=>({items:r.results||[]});
   const sections=t==='book'?[
     row('Sevdiğin yazarlardan',authorRow,'Yenile'),
-    row('Popüler romanlar',async()=>({items:(await gbList('roman')).items})),
+    row('Popüler romanlar',async()=>({items:(await bookList(BOOK_SUBJECTS[0])).items})),
   ]:[
     row('Beğendiklerine benzer',()=>recommend(t),'Yenile'),
     row('Bu hafta popüler',async()=>res(await tcached(`/trending/${t}/week`))),
@@ -1540,7 +1574,7 @@ async function loadDiscover(){
     try{
       let items,last;
       if(t==='book'){
-        const r=await gbList(BOOK_SUBJECTS.find(x=>x[0]===g)[1],(D.gpage-1)*20);items=r.items;last=r.raw<20||D.gpage>=10;
+        const r=await bookList(BOOK_SUBJECTS.find(x=>x[0]===g),D.gpage);items=r.items;last=r.last;
       }else{
         const r=await tcached(`/discover/${t}`,{with_genres:g,sort_by:'popularity.desc','vote_count.gte':200,page:D.gpage},6);
         items=r.results;last=D.gpage>=Math.min(r.total_pages||1,10);
@@ -1583,7 +1617,18 @@ function openBook(v){
       films.unshift({...d,status:st});persist();render();$('det').close();say(`${d.title} eklendi: ${lab}.`);
     }})));
   }
-  D.det++;$('det').showModal();
+  const token=++D.det;$('det').showModal();
+  if(!v.desc&&v.olKey)bookDesc(v).then(s=>{if(s&&token===D.det&&$('det').open){v.desc=s;$('detText').textContent=s}},()=>{});
+}
+/* Open Library'den gelen kitapların özeti: önce Google Books'ta ISBN ile (Türkçe özet), yoksa Open Library eser açıklaması */
+async function bookDesc(v){
+  if(v.isbn)try{
+    const r=await gbFetch(`${gbBase}?q=isbn:${encodeURIComponent(v.isbn)}`);
+    if(r.ok){const x=((await r.json()).items||[]).map(gbVol).find(b=>b.desc);if(x){if(!v.cat)v.cat=x.cat;return x.desc}}
+  }catch{}
+  const r=await fetch(`https://openlibrary.org${v.olKey}.json`);if(!r.ok)return '';
+  const d=(await r.json()).description;
+  return cleanHtml(typeof d==='string'?d:d?.value||'').slice(0,500);
 }
 async function openDetail(t,id){
   const m=D.items.get(`${t}:${id}`)||{id},token=++D.det;
