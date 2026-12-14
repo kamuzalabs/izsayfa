@@ -61,7 +61,31 @@ button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(
 #credits .kb{display:none}body[data-page=discover] #credits .kb{display:block}body[data-page=book] #credits>:not(.kb){display:none}body[data-page=book] #credits .kb{display:block}
 #discover{display:none}body[data-page=discover] #discover{display:block}
 body[data-page=discover] :is(.tools,.chips,#grid,#bar){display:none!important}
-.seg{display:flex;gap:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.game{display:grid;gap:14px;margin-top:14px}
+.gsub{margin:0;color:var(--mut)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.gcard h3{margin:0;font-size:16px}.gcard p{margin:0;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.gcard button{margin-top:auto}.gcard.off{opacity:.65}
+.gdaily{border-color:var(--acc);background:linear-gradient(135deg,var(--glow),var(--card))}
+.gstreak{font-weight:600;color:var(--fg)!important}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.gq h2{margin:0;font-size:20px;text-wrap:balance}
+.gshow{display:flex;justify-content:center}
+.gposter{position:relative;width:min(190px,52vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}
+.gposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gposter>span{padding:10px;font-weight:600;color:var(--mut)}
+.gwho{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.gopts{display:grid;gap:10px}.gopts.grate{grid-template-columns:repeat(5,1fr)}
+.gopts button{min-height:48px;text-align:left}.gopts.grate button{text-align:center;padding:6px 0}
+.gopts button.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.gopts button.bad{background:#c0392b;border-color:#c0392b;color:#fff}
+.ginfo{margin:0;min-height:1.4em;color:var(--mut);overflow-wrap:anywhere}
+.gend{text-align:center;justify-items:center}.gend h2{margin:0}
+.gscore{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gactions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
 .drow{margin:20px 0}.drow h2{margin:0;font-size:19px}.drow p{margin:2px 0 8px;font-size:13px;color:var(--mut)}
 .drow .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.drow .head button{min-height:36px;padding:4px 12px;font-size:13px}
 .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:none}
@@ -167,7 +191,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)
 <div id="msg" class="mut" role="status"></div>
 <div id="grid"></div>
 <section id="discover">
-  <div class="seg"><button data-dtype="movie" aria-pressed="true">Filmler</button><button data-dtype="tv" aria-pressed="false">Diziler</button><button data-dtype="book" aria-pressed="false">Kitaplar</button></div>
+  <div class="seg"><button data-dtype="movie" aria-pressed="true">Filmler</button><button data-dtype="tv" aria-pressed="false">Diziler</button><button data-dtype="book" aria-pressed="false">Kitaplar</button><button data-dtype="game" aria-pressed="false">Oyun</button></div>
   <div id="discoverBody"></div>
 </section>
 <footer id="credits">
@@ -644,7 +668,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu summary'))$('m
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').open=false});
 window.onhashchange=()=>{page=pageOf();window.scrollTo(0,0);selecting=false;say('');reset()};
 /* ---- Keşfet ---- */
-const D={type:['tv','book'].includes(read('izsayfaKesfet','movie'))?read('izsayfaKesfet','movie'):'movie',genre:0,gpage:1,built:false,run:0,det:0,items:new Map(),pruned:false};
+const D={type:['tv','book','game'].includes(read('izsayfaKesfet','movie'))?read('izsayfaKesfet','movie'):'movie',genre:0,gpage:1,built:false,run:0,det:0,items:new Map(),pruned:false};
 let keyPending=false;
 const tcache=new Map();
 const slim=m=>({id:m.id,title:m.title,name:m.name,release_date:m.release_date,first_air_date:m.first_air_date,poster_path:m.poster_path,vote_average:m.vote_average,overview:(m.overview||'').slice(0,240)});
@@ -715,9 +739,171 @@ async function authorRow(){
   for(let i=0;i<20&&items.length<24;i++)for(const l of lists){const v=l[i];if(v&&!seen.has(v.id)&&!findBook(v)){seen.add(v.id);items.push(v)}}
   return {items,empty:'Bu yazarlardan yeni kitap bulunamadı.',note:'Okuduğun yazarlardan: '+pick.join(', ')};
 }
+/* ===== Oyun köşesi (Keşfet > Oyun): listendeki kayıtlardan quiz ===== */
+const gLoad=()=>{try{return JSON.parse(localStorage.getItem('izsayfaOyun')||'{}')||{}}catch{return{}}};
+const gSave=o=>{try{localStorage.setItem('izsayfaOyun',JSON.stringify(o))}catch{}};
+const gDay=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const gRng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const gSeed=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const gShuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gPick=(a,r)=>a[Math.floor(r()*a.length)];
+const gLabel=f=>f.title+(f.year?` (${f.year})`:'');
+const gUniq=(a,key)=>{const s=new Set();return a.filter(f=>{const k=key(f).toLowerCase();if(s.has(k))return false;s.add(k);return true})};
+const gCover=(f,zoom)=>{
+  const img=f.poster?el('img',{src:f.poster,alt:'',referrerPolicy:'no-referrer'}):null;
+  if(img&&zoom)Object.assign(img.style,{transform:'scale(3.2)',transformOrigin:`${zoom[0]}% ${zoom[1]}%`});
+  return {node:el('div',{className:'gposter'},img||el('span',{textContent:f.title})),reveal(){if(img)img.style.transform='none'}};
+};
+const GAMES={
+  poster:{name:'Afişi tahmin et',desc:'Yakınlaştırılmış afişten filmi ya da diziyi bul.',miss:'En az 4 afişli film veya dizi gerekir.',
+    pool:()=>gUniq(films.filter(f=>f.type!=='book'&&f.poster),f=>f.title),ok:p=>p.length>=4,
+    make(p,used,r){
+      const c=p.filter(f=>!used.has(f.id));if(!c.length)return null;
+      const f=gPick(c,r);used.add(f.id);
+      const opts=gShuffle([f,...gShuffle(p.filter(x=>x.id!==f.id),r).slice(0,3)],r);
+      const z=[20+r()*60,20+r()*60];
+      return {prompt:'Bu afiş hangi yapıma ait?',max:1,show:()=>gCover(f,z),opts:opts.map(gLabel),correct:opts.indexOf(f),reveal:gLabel(f)};
+    }},
+  order:{name:'Hangisi önce?',desc:'İki yapımdan hangisinin daha eski olduğunu seç.',miss:'Farklı yıllara ait en az 4 kayıt gerekir.',
+    pool:()=>films.filter(f=>/^\d{4}$/.test(f.year)),ok:p=>p.length>=4&&new Set(p.map(f=>f.year)).size>=2,
+    make(p,used,r){
+      for(let t=0;t<30;t++){
+        const c=p.filter(f=>!used.has(f.id));if(c.length<2)return null;
+        const a=gPick(c,r),d=c.filter(f=>f.year!==a.year);if(!d.length)continue;
+        const b=gPick(d,r);used.add(a.id);used.add(b.id);
+        const pair=gShuffle([a,b],r),old=+a.year<+b.year?a:b;
+        return {prompt:'Hangisi daha eski?',max:1,opts:pair.map(f=>f.title+(f.type==='book'?' (kitap)':'')),correct:pair.indexOf(old),
+          reveal:`${a.title}: ${a.year} · ${b.title}: ${b.year}`};
+      }
+      return null;
+    }},
+  rating:{name:'Puanımı bil',desc:'Verdiğin puanı ne kadar hatırlıyorsun?',miss:'Puan verdiğin en az 3 kayıt gerekir.',
+    pool:()=>films.filter(f=>f.rating>0),ok:p=>p.length>=3,
+    make(p,used,r){
+      const c=p.filter(f=>!used.has(f.id));if(!c.length)return null;
+      const f=gPick(c,r);used.add(f.id);
+      return {prompt:'Buna kaç puan verdin?',max:3,rate:true,correct:f.rating,
+        show:()=>{const v=gCover(f);v.node=el('div',{className:'gwho'},v.node,el('b',{textContent:gLabel(f)}));return v}};
+    }},
+  author:{name:'Yazarı eşleştir',desc:'Kapağa bakıp kitabın yazarını bul.',miss:'En az 4 farklı yazardan kitap gerekir.',
+    pool:()=>films.filter(f=>f.type==='book'&&f.author),ok:p=>new Set(p.map(f=>f.author.toLowerCase())).size>=4,
+    make(p,used,r){
+      const c=p.filter(f=>!used.has(f.id));if(!c.length)return null;
+      const f=gPick(c,r);used.add(f.id);
+      const others=gShuffle(gUniq(p.filter(x=>x.author.toLowerCase()!==f.author.toLowerCase()),x=>x.author),r).slice(0,3).map(x=>x.author);
+      if(others.length<3)return null;
+      const opts=gShuffle([f.author,...others],r);
+      return {prompt:'Bu kitabı kim yazdı?',max:1,opts,correct:opts.indexOf(f.author),
+        show:()=>{const v=gCover(f);v.node=el('div',{className:'gwho'},v.node,el('b',{textContent:f.title}));return v},reveal:f.author};
+    }}
+};
+function gBuild(keys,n,r){
+  const pools={},used={},qs=[];let ks=[...keys];
+  ks.forEach(k=>{pools[k]=GAMES[k].pool();used[k]=new Set()});
+  while(qs.length<n&&ks.length){
+    const k=ks[qs.length%ks.length],q=GAMES[k].make(pools[k],used[k],r);
+    if(q){q.game=k;qs.push(q)}else ks.splice(ks.indexOf(k),1);
+  }
+  return qs;
+}
+const gAvail=()=>Object.keys(GAMES).filter(k=>GAMES[k].ok(GAMES[k].pool()));
+async function gShare(title,score,max){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1b1830');g.addColorStop(1,'#3a1d3f');
+  x.fillStyle=g;x.fillRect(0,0,1080,1350);x.textAlign='center';
+  const F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  x.fillStyle='#fff';x.font=`700 72px ${F}`;x.fillText('İzSayfa',540,210);
+  x.fillStyle='#cfcbe6';x.font=`400 48px ${F}`;x.fillText(title,540,300);
+  x.fillStyle='#fff';x.font=`800 330px ${F}`;x.fillText(`${score}/${max}`,540,760);
+  x.fillStyle='#cfcbe6';x.font=`400 44px ${F}`;x.fillText(`%${Math.round(score/max*100)} doğru`,540,860);
+  x.fillText('Kendi film, dizi ve kitap listemden quiz',540,1180);
+  x.fillStyle='#9a96b8';x.font=`400 36px ${F}`;x.fillText('kamuzalabs.github.io/izsayfa',540,1250);
+  const text=`İzSayfa'da ${title}: ${score}/${max}`;
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  const file=new File([blob],'izsayfa-skor.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return 'shared'}
+    if(navigator.share){await navigator.share({text});return 'shared'}
+  }catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+  const a=el('a',{href:URL.createObjectURL(blob),download:'izsayfa-skor.png'});document.body.append(a);a.click();a.remove();
+  return 'saved';
+}
+function renderGames(box){
+  const st=gLoad(),today=gDay(),dl=st.daily||{},done=(dl.scores||{})[today];
+  const streak=dl.last===today||dl.last===gDay(-1)?dl.streak||0:0;
+  const av=gAvail();
+  const bestOf=k=>{const b=(st.best||{})[k];return b?`En iyi: ${b.s}/${b.m}`:'Henüz oynamadın'};
+  const dailyCard=el('div',{className:'gcard gdaily'},el('h3',{textContent:'Günlük 5 soru'}),
+    el('p',{textContent:done?`Bugünkü skorun: ${done.s}/${done.m}. Yeni sorular yarın.`:(av.length?'Listenden karışık 5 soru. Günde bir kez.':'Başlamak için listene afişli film, dizi ya da kitap ekle.')}),
+    el('p',{className:'gstreak',textContent:`Seri: ${streak} gün`}),
+    el('button',{textContent:done?'Bugün tamamlandı':'Başla',disabled:!!done||!av.length,onclick:()=>{
+      const qs=gBuild(av,5,gRng(gSeed(today)));
+      if(!qs.length)return;gPlay(box,qs,{daily:true,title:'Günlük 5 soru'});
+    }}));
+  const cards=Object.entries(GAMES).map(([k,G])=>{
+    const on=av.includes(k);
+    return el('div',{className:'gcard'+(on?'':' off')},el('h3',{textContent:G.name}),el('p',{textContent:G.desc}),
+      el('p',{className:'gbest',textContent:on?bestOf(k):G.miss}),
+      el('button',{textContent:'Oyna',disabled:!on,onclick:()=>{
+        const qs=gBuild([k],10,Math.random);if(qs.length)gPlay(box,qs,{game:k,title:G.name});
+      }}));
+  });
+  box.replaceChildren(el('section',{className:'game'},
+    el('div',{className:'head'},el('h2',{textContent:'Oyun köşesi'})),
+    el('p',{className:'gsub',textContent:'Soruları senin listenden hazırlıyoruz. İstediğin zaman, istediğin kadar oyna.'}),
+    dailyCard,el('div',{className:'ggrid'},...cards)));
+}
+function gPlay(box,qs,meta){
+  let i=0,score=0;const total=qs.length,max=qs.reduce((s,q)=>s+q.max,0);
+  const step=()=>{
+    if(i>=total)return finish();
+    const q=qs[i],sc=el('span',{textContent:`Puan: ${score}`});
+    const wrap=el('section',{className:'game gq'},
+      el('div',{className:'gbar'},el('span',{textContent:`Soru ${i+1}/${total}`}),sc,el('button',{textContent:'Çık',onclick:()=>renderGames(box)})),
+      el('h2',{textContent:q.prompt}));
+    const sh=q.show?q.show():null;if(sh)wrap.append(el('div',{className:'gshow'},sh.node));
+    const info=el('p',{className:'ginfo'}),opts=el('div',{className:'gopts'+(q.rate?' grate':'')});
+    const nextBtn=el('button',{className:'gnext',textContent:i+1<total?'Sonraki':'Sonucu gör',hidden:true,onclick:()=>{i++;step()}});
+    const answer=(val,btn)=>{
+      [...opts.children].forEach(b=>b.style.pointerEvents='none');
+      let pts;
+      if(q.rate){const d=Math.abs(val-q.correct);pts=Math.max(0,3-d);btn.classList.add(d?'bad':'ok');opts.children[q.correct-1].classList.add('ok');
+        info.textContent=d?`Senin puanın ${q.correct} idi. +${pts} puan.`:'Tam isabet! +3 puan.'}
+      else{pts=val===q.correct?1:0;btn.classList.add(pts?'ok':'bad');opts.children[q.correct].classList.add('ok');info.textContent=(pts?'Doğru! ':'Yanlış. ')+q.reveal}
+      score+=pts;sc.textContent=`Puan: ${score}`;if(sh&&sh.reveal)sh.reveal();nextBtn.hidden=false;nextBtn.focus();
+    };
+    (q.rate?Array.from({length:10},(_,n)=>String(n+1)):q.opts).forEach((t,n)=>opts.append(el('button',{textContent:t,onclick:e=>answer(q.rate?n+1:n,e.currentTarget)})));
+    wrap.append(opts,info,nextBtn);box.replaceChildren(wrap);
+  };
+  const finish=()=>{
+    const st=gLoad();let line='';
+    if(meta.daily){
+      const dl=st.daily||{},t=gDay();
+      dl.streak=dl.last===gDay(-1)?(dl.streak||0)+1:1;dl.last=t;dl.scores={...(dl.scores||{}),[t]:{s:score,m:max}};
+      const keys=Object.keys(dl.scores).sort().slice(-30);dl.scores=Object.fromEntries(keys.map(k=>[k,dl.scores[k]]));
+      st.daily=dl;line=`Seri: ${dl.streak} gün`;
+    }else{
+      st.best=st.best||{};const b=st.best[meta.game];
+      if(!b||score/max>b.s/b.m||(score/max===b.s/b.m&&score>b.s)){st.best[meta.game]={s:score,m:max};line=b?'Yeni en iyi skor!':'İlk skorun kaydedildi.'}
+      else line=`En iyi: ${b.s}/${b.m}`;
+    }
+    gSave(st);
+    const pct=score/max,msg=pct>=.9?'Harika!':pct>=.6?'Gayet iyi.':pct>=.3?'Fena değil.':'Bir dahaki sefere.';
+    const shareNote=el('p',{className:'ginfo'});
+    box.replaceChildren(el('section',{className:'game gend'},
+      el('h2',{textContent:meta.title}),el('div',{className:'gscore',textContent:`${score}/${max}`}),
+      el('p',{className:'ginfo',textContent:`${msg} ${line}`}),
+      el('div',{className:'gactions'},
+        ...(meta.daily?[]:[el('button',{textContent:'Tekrar oyna',onclick:()=>{const q=gBuild([meta.game],10,Math.random);if(q.length)gPlay(box,q,meta)}})]),
+        el('button',{textContent:'Sonucu paylaş',onclick:async()=>{const r=await gShare(meta.title,score,max);shareNote.textContent=r==='saved'?'Görsel indirildi.':''}}),
+        el('button',{textContent:'Menü',onclick:()=>renderGames(box)})),shareNote));
+  };
+  step();
+}
 async function loadDiscover(){
   const my=++D.run,box=$('discoverBody'),t=D.type;D.items.clear();pruneCache();
   document.querySelectorAll('[data-dtype]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dtype===t));
+  if(t==='game'){D.built=true;renderGames(box);return}
   if(t!=='book'&&!apiKey()){
     D.built=false;
     box.replaceChildren(note(keyPending?'Yükleniyor…':signedIn()?'Keşfet için TMDB anahtarı bulunamadı. Menüden "Afiş ayarı"na kendi anahtarını girebilirsin.':'Keşfet için menüden Google ile giriş yap.'));
