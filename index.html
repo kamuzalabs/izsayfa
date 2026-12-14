@@ -76,6 +76,8 @@ body[data-page=discover] :is(.tools,.chips,#grid,#bar){display:none!important}
 .gposter{position:relative;width:min(190px,52vw);aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--line);display:grid;place-items:center;text-align:center}
 .gposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .gposter>span{padding:10px;font-weight:600;color:var(--mut)}
+.gtitle{font-size:26px;font-weight:700;text-align:center;text-wrap:balance;padding:10px 6px;overflow-wrap:anywhere}
+.gplot{margin:0;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 14px 14px 0;line-height:1.5}
 .gwho{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .gopts{display:grid;gap:10px}.gopts.grate{grid-template-columns:repeat(5,1fr)}
 .gopts button{min-height:48px;text-align:left}.gopts.grate button{text-align:center;padding:6px 0}
@@ -785,7 +787,7 @@ const GAMES={
       return {prompt:'Buna kaç puan verdin?',max:3,rate:true,correct:f.rating,
         show:()=>{const v=gCover(f);v.node=el('div',{className:'gwho'},v.node,el('b',{textContent:gLabel(f)}));return v}};
     }},
-  author:{name:'Yazarı eşleştir',desc:'Kapağa bakıp kitabın yazarını bul.',miss:'En az 4 farklı yazardan kitap gerekir.',
+  author:{name:'Yazarı eşleştir',desc:'Kitabın adından yazarını bul.',miss:'En az 4 farklı yazardan kitap gerekir.',
     pool:()=>films.filter(f=>f.type==='book'&&f.author),ok:p=>new Set(p.map(f=>f.author.toLowerCase())).size>=4,
     make(p,used,r){
       const c=p.filter(f=>!used.has(f.id));if(!c.length)return null;
@@ -793,13 +795,70 @@ const GAMES={
       const others=gShuffle(gUniq(p.filter(x=>x.author.toLowerCase()!==f.author.toLowerCase()),x=>x.author),r).slice(0,3).map(x=>x.author);
       if(others.length<3)return null;
       const opts=gShuffle([f.author,...others],r);
-      return {prompt:'Bu kitabı kim yazdı?',max:1,opts,correct:opts.indexOf(f.author),
-        show:()=>{const v=gCover(f);v.node=el('div',{className:'gwho'},v.node,el('b',{textContent:f.title}));return v},reveal:f.author};
+      return {prompt:'Bu kitabın yazarı kim?',max:1,opts,correct:opts.indexOf(f.author),
+        show:()=>({node:el('div',{className:'gtitle',textContent:f.title})}),reveal:f.author};
+    }},
+  pages:{name:'Hangisi daha uzun?',desc:'İki kitaptan hangisinin daha çok sayfası var?',miss:'Sayfa sayısı olan en az 4 kitap gerekir.',
+    pool:()=>films.filter(f=>f.type==='book'&&f.pages>0),ok:p=>p.length>=4&&new Set(p.map(f=>f.pages)).size>=2,
+    make(p,used,r){
+      for(let t=0;t<30;t++){
+        const c=p.filter(f=>!used.has(f.id));if(c.length<2)return null;
+        const a=gPick(c,r),d=c.filter(f=>f.pages!==a.pages);if(!d.length)continue;
+        const b=gPick(d,r);used.add(a.id);used.add(b.id);
+        const pair=gShuffle([a,b],r),long=a.pages>b.pages?a:b;
+        return {prompt:'Hangisi daha uzun?',max:1,opts:pair.map(f=>f.title),correct:pair.indexOf(long),reveal:`${a.title}: ${a.pages} sayfa · ${b.title}: ${b.pages} sayfa`};
+      }
+      return null;
+    }},
+  cast:{name:'Oyuncudan yapıma',desc:'Oyuncunun listendeki hangi yapımda oynadığını bul.',miss:'En az 6 film veya dizi ve internet bağlantısı gerekir.',net:true,
+    pool:()=>gUniq(films.filter(f=>f.type!=='book'&&f.tmdb),f=>f.title),ok:p=>p.length>=6&&!!apiKey(),
+    prep:(p,r)=>gLoadInfo(p,r,i=>i.cast.length>=3),
+    make(p,used,r){
+      for(let t=0;t<40;t++){
+        const f=gPick(p,r);if(used.has(f.id))continue;
+        const actor=gPick(gInfo.get(f.id).cast.slice(0,5),r);
+        const has=p.filter(x=>gInfo.get(x.id).cast.includes(actor));
+        const no=gShuffle(p.filter(x=>!gInfo.get(x.id).cast.includes(actor)),r).slice(0,3);
+        if(no.length<3)continue;
+        used.add(f.id);
+        const opts=gShuffle([f,...no],r);
+        return {prompt:'Bu oyuncu hangi yapımda yer aldı?',max:1,opts:opts.map(gLabel),correct:opts.indexOf(f),
+          show:()=>({node:el('div',{className:'gtitle',textContent:actor})}),
+          reveal:`${gLabel(f)}`+(has.length>1?` (ayrıca: ${has.filter(x=>x!==f).map(x=>x.title).join(', ')})`:'')};
+      }
+      return null;
+    }},
+  plot:{name:'Özetten bul',desc:'Adı gizlenmiş özetten yapımı tanı.',miss:'En az 5 film veya dizi ve internet bağlantısı gerekir.',net:true,
+    pool:()=>gUniq(films.filter(f=>f.type!=='book'&&f.tmdb),f=>f.title),ok:p=>p.length>=5&&!!apiKey(),
+    prep:(p,r)=>gLoadInfo(p,r,i=>i.ov.length>=60),
+    make(p,used,r){
+      const c=p.filter(f=>!used.has(f.id));if(c.length<1||p.length<4)return null;
+      const f=gPick(c,r);used.add(f.id);
+      const words=norm(f.title).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3);
+      let ov=gInfo.get(f.id).ov;
+      for(const w of words)ov=ov.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'giu'),'▒▒▒');
+      if(ov.length>300)ov=ov.slice(0,300).replace(/\s\S*$/,'')+'…';
+      const opts=gShuffle([f,...gShuffle(p.filter(x=>x.id!==f.id),r).slice(0,3)],r);
+      return {prompt:'Bu özet hangi yapıma ait?',max:1,opts:opts.map(gLabel),correct:opts.indexOf(f),
+        show:()=>({node:el('blockquote',{className:'gplot',textContent:ov})}),reveal:gLabel(f)};
     }}
 };
-function gBuild(keys,n,r){
+/* TMDB'den özet ve oyuncu bilgisi: tek istekle alınır, 30 gün saklanır */
+const gInfo=new Map();
+async function gLoadInfo(p,r,good){
+  const sample=gShuffle(p,r).slice(0,20);
+  await Promise.all(sample.map(async f=>{
+    try{
+      const d=await cached(`tg:i:${f.type}:${f.tmdb}`,720,()=>tmdb(`/${f.type}/${f.tmdb}`,{append_to_response:'credits'}),
+        d=>({ov:d.overview||'',cast:((d.credits||{}).cast||[]).slice(0,40).map(c=>c.name)}));
+      gInfo.set(f.id,d);
+    }catch{}
+  }));
+  return sample.filter(f=>gInfo.has(f.id)&&good(gInfo.get(f.id)));
+}
+async function gBuild(keys,n,r){
   const pools={},used={},qs=[];let ks=[...keys];
-  ks.forEach(k=>{pools[k]=GAMES[k].pool();used[k]=new Set()});
+  await Promise.all(ks.map(async k=>{const G=GAMES[k];let p=G.pool();if(G.prep)p=await G.prep(p,r);pools[k]=p;used[k]=new Set()}));
   while(qs.length<n&&ks.length){
     const k=ks[qs.length%ks.length],q=GAMES[k].make(pools[k],used[k],r);
     if(q){q.game=k;qs.push(q)}else ks.splice(ks.indexOf(k),1);
@@ -807,6 +866,12 @@ function gBuild(keys,n,r){
   return qs;
 }
 const gAvail=()=>Object.keys(GAMES).filter(k=>GAMES[k].ok(GAMES[k].pool()));
+async function gStart(box,keys,n,r,meta){
+  box.replaceChildren(el('section',{className:'game'},note('Sorular hazırlanıyor…')));
+  let qs=[];try{qs=await gBuild(keys,n,r)}catch{}
+  if(!qs.length){box.replaceChildren(el('section',{className:'game'},note('Soru hazırlanamadı. İnternet bağlantını kontrol edip tekrar dene.'),el('button',{textContent:'Menü',onclick:()=>renderGames(box)})));return}
+  gPlay(box,qs,meta);
+}
 async function gShare(title,score,max){
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1b1830');g.addColorStop(1,'#3a1d3f');
@@ -836,17 +901,12 @@ function renderGames(box){
   const dailyCard=el('div',{className:'gcard gdaily'},el('h3',{textContent:'Günlük 5 soru'}),
     el('p',{textContent:done?`Bugünkü skorun: ${done.s}/${done.m}. Yeni sorular yarın.`:(av.length?'Listenden karışık 5 soru. Günde bir kez.':'Başlamak için listene afişli film, dizi ya da kitap ekle.')}),
     el('p',{className:'gstreak',textContent:`Seri: ${streak} gün`}),
-    el('button',{textContent:done?'Bugün tamamlandı':'Başla',disabled:!!done||!av.length,onclick:()=>{
-      const qs=gBuild(av,5,gRng(gSeed(today)));
-      if(!qs.length)return;gPlay(box,qs,{daily:true,title:'Günlük 5 soru'});
-    }}));
+    el('button',{textContent:done?'Bugün tamamlandı':'Başla',disabled:!!done||!av.length,onclick:()=>gStart(box,av,5,gRng(gSeed(today)),{daily:true,title:'Günlük 5 soru'})}));
   const cards=Object.entries(GAMES).map(([k,G])=>{
     const on=av.includes(k);
     return el('div',{className:'gcard'+(on?'':' off')},el('h3',{textContent:G.name}),el('p',{textContent:G.desc}),
       el('p',{className:'gbest',textContent:on?bestOf(k):G.miss}),
-      el('button',{textContent:'Oyna',disabled:!on,onclick:()=>{
-        const qs=gBuild([k],10,Math.random);if(qs.length)gPlay(box,qs,{game:k,title:G.name});
-      }}));
+      el('button',{textContent:'Oyna',disabled:!on,onclick:()=>gStart(box,[k],10,Math.random,{game:k,title:G.name})}));
   });
   box.replaceChildren(el('section',{className:'game'},
     el('div',{className:'head'},el('h2',{textContent:'Oyun köşesi'})),
@@ -894,7 +954,7 @@ function gPlay(box,qs,meta){
       el('h2',{textContent:meta.title}),el('div',{className:'gscore',textContent:`${score}/${max}`}),
       el('p',{className:'ginfo',textContent:`${msg} ${line}`}),
       el('div',{className:'gactions'},
-        ...(meta.daily?[]:[el('button',{textContent:'Tekrar oyna',onclick:()=>{const q=gBuild([meta.game],10,Math.random);if(q.length)gPlay(box,q,meta)}})]),
+        ...(meta.daily?[]:[el('button',{textContent:'Tekrar oyna',onclick:()=>gStart(box,[meta.game],10,Math.random,meta)})]),
         el('button',{textContent:'Sonucu paylaş',onclick:async()=>{const r=await gShare(meta.title,score,max);shareNote.textContent=r==='saved'?'Görsel indirildi.':''}}),
         el('button',{textContent:'Menü',onclick:()=>renderGames(box)})),shareNote));
   };
